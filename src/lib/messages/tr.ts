@@ -76,6 +76,7 @@ const tr: SiteCopy = {
     booking: 'Hizmet talep et',
     description: 'Metal, taş ve ahşap için hassas lazer temizleme. Her yüzeye uygun yaklaşım.',
     contact: 'Sorunuz mu var? Bize ulaşın.',
+    developerCredit: 'Siteyi hazırlayan',
   },
   city: 'Bakü',
   location: 'Bakü, Azerbaycan',
