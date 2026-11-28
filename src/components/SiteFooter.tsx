@@ -54,8 +54,8 @@ export default function SiteFooter({ locale, copy }: { locale: Locale; copy: Sit
         <Image src="/images/footer-cleaning.webp" width={2400} height={770} sizes="100vw" alt="" />
       </div>
       <div className={styles.bottom}>
-        <MerfectCredit label={copy.footer.developerCredit} />
         <span>© {new Date().getFullYear()} LaserX</span>
+        <MerfectCredit label={copy.footer.developerCredit} />
       </div>
     </footer>
   </>;
