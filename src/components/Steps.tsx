@@ -7,7 +7,7 @@ import type { AboutCopy } from '@/lib/about-copy';
 import { aboutReveal, aboutViewport, useAboutReducedMotion } from './about-section-motion';
 import styles from './AboutPage.module.css';
 
-type StepsProps = { label: string; title: string; titles: AboutCopy['process'] };
+type StepsProps = { label: string; title: string; titles: AboutCopy['process']; details: AboutCopy['processDetails'] };
 
 const images = ['/steps/1.jpg', '/steps/2.jpg', '/steps/3.jpg', '/steps/4.jpg'];
 const desktopSizes = '(min-width: 1292px) 540px, (min-width: 1101px) 43vw, 46vw';
@@ -33,7 +33,7 @@ function StepsHeading({ label, title, id }: { label: string; title: string; id: 
   );
 }
 
-function StepsDesktop({ label, title, titles }: StepsProps) {
+function StepsDesktop({ label, title, titles, details }: StepsProps) {
   const section = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const reduced = useAboutReducedMotion();
@@ -70,7 +70,7 @@ function StepsDesktop({ label, title, titles }: StepsProps) {
           </div>
           <div className={styles.stepCopy}>
             <ol className={styles.visuallyHidden}>
-              {titles.map((step) => <li key={step}>{step}</li>)}
+              {titles.map((step, index) => <li key={step}><strong>{step}</strong><p>{details[index]}</p></li>)}
             </ol>
             <div className={styles.stepTitles} aria-hidden="true">
               <AnimatePresence initial={false} mode="wait">
@@ -83,6 +83,7 @@ function StepsDesktop({ label, title, titles }: StepsProps) {
                 >
                   <span className={styles.stepNumber}>{stepNumber(active)}</span>
                   <h3>{titles[active]}</h3>
+                  <p className={styles.stepDetail}>{details[active]}</p>
                 </motion.div>
               </AnimatePresence>
             </div>
@@ -96,7 +97,7 @@ function StepsDesktop({ label, title, titles }: StepsProps) {
   );
 }
 
-function StepsMobile({ label, title, titles }: StepsProps) {
+function StepsMobile({ label, title, titles, details }: StepsProps) {
   const rail = useRef<HTMLOListElement>(null);
   const [active, setActive] = useState(0);
   const reduced = useAboutReducedMotion();
@@ -129,7 +130,10 @@ function StepsMobile({ label, title, titles }: StepsProps) {
               <div className={styles.stepImage}><Image src={images[index]} alt="" fill sizes="80vw" /></div>
               <div className={styles.stepCardTitle}>
                 <span className={styles.stepNumber} aria-hidden="true">{stepNumber(index)}</span>
-                <h3>{step}</h3>
+                <div>
+                  <h3>{step}</h3>
+                  <p className={styles.stepDetail}>{details[index]}</p>
+                </div>
               </div>
             </li>
           ))}

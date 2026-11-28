@@ -60,9 +60,18 @@ try {
       if (await story.locator('[class*="storyBody"] > p').count() !== 2) {
         throw Error(`${locale}/${width}: About story description is incomplete`);
       }
-      if (await story.getByRole('slider').count() !== 1 || await story.getByRole('button').count() !== 3
-        || await story.getByRole('link').count() !== 0) {
-        throw Error(`${locale}/${width}: unexpected story controls`);
+      const storyImage = story.locator('figure img[src*="about-machined-steel.webp"]');
+      const frame = await storyImage.boundingBox();
+      if (!frame || Math.abs(frame.height - frame.width * 0.75) > 1 || frame.width > 680
+        || !await story.locator('figcaption').isVisible() || !await storyImage.getAttribute('alt')) {
+        throw Error(`${locale}/${width}: story artwork or caption is missing or has the wrong dimensions`);
+      }
+      const applications = page.locator('section[aria-labelledby="applications-title"]');
+      if (await applications.locator('li h3').count() !== 8 || await applications.locator('li p').count() !== 8
+        || await applications.locator(`a[href="${prefix || '/'}#neticeler"]`).count() !== 1
+        || await applications.locator(`a[href="${prefix}/technology"]`).count() !== 1
+        || await page.locator('section[aria-labelledby="equipment-title"] a[href^="https://wa.me/994553900028?text="]').count() !== 1) {
+        throw Error(`${locale}/${width}: About services or links are incomplete`);
       }
       const mobileSteps = page.locator('section[aria-labelledby="steps-mobile-title"]');
       const desktopSteps = page.locator('section[aria-labelledby="steps-desktop-title"]');
@@ -72,6 +81,9 @@ try {
       if (width < 768 && !await mobileSteps.locator('#steps-rail').evaluate((rail) =>
         rail.children.length === 4 && rail.scrollWidth > rail.clientWidth && getComputedStyle(rail).scrollSnapType === 'x mandatory')) {
         throw Error(`${locale}/${width}: mobile steps must snap horizontally`);
+      }
+      if (await page.locator('[class*="stepDetail"]:visible').count() !== (width < 768 ? 4 : 1)) {
+        throw Error(`${locale}/${width}: process descriptions are incomplete`);
       }
       const aboutFrame = await getHeroFrame(hero);
       if (aboutFrame.radius !== technologyFrame.radius || ['top', 'left', 'width', 'height'].some((key) =>
@@ -89,10 +101,17 @@ try {
         await page.waitForURL(`**${prefix}/about`);
       }
       for (const image of await page.locator('main img:visible').all()) {
-        await image.scrollIntoViewIfNeeded();
-        await image.evaluate((img) => img.decode());
+        await image.evaluate(async (img) => {
+          img.scrollIntoView({ block: 'center', behavior: 'instant' });
+          await img.decode();
+        });
       }
       if (width < 768) await mobileSteps.locator('#steps-rail').evaluate((rail) => rail.scrollTo({ left: 0, behavior: 'instant' }));
+      if (locale === 'az' && [390, 1440].includes(width)) {
+        const style = '.site-header, nextjs-portal { visibility: hidden; }';
+        await story.screenshot({ path: `artifacts/about-story-az-${width}.png`, style });
+        await applications.screenshot({ path: `artifacts/about-applications-az-${width}.png`, style });
+      }
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await page.screenshot({ path: `artifacts/about-${locale}-${width}.png`, fullPage: true });
       if (errors.length) throw Error(errors.join('\n'));
@@ -110,46 +129,13 @@ try {
   await interactionPage.locator('[data-about-text]').evaluate((heading) => heading.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await interactionPage.waitForFunction(() => [...document.querySelectorAll('[data-about-word]')].every((word) => Number(getComputedStyle(word).opacity) > 0.95));
 
-  const story = interactionPage.locator('section[aria-labelledby="story-title"]');
-  const slider = story.getByRole('slider');
-  await story.evaluate((section) => section.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await slider.focus();
-  await slider.press('ArrowRight');
-  if (await slider.getAttribute('aria-valuenow') !== '53'
-    || await slider.evaluate((element) => getComputedStyle(element).outlineStyle) !== 'solid') {
-    throw Error('The comparison slider needs keyboard movement and visible focus');
+  const comparisonLink = interactionPage.getByRole('link', { name: 'See illustrative comparisons' });
+  await comparisonLink.focus();
+  await interactionPage.keyboard.press('Tab');
+  const focused = interactionPage.getByRole('link', { name: 'How laser cleaning works' });
+  if (!await focused.evaluate((element) => document.activeElement === element && getComputedStyle(element).outlineStyle === 'solid')) {
+    throw Error('Application links need a visible keyboard focus');
   }
-  await slider.press('Home');
-  await slider.press('ArrowLeft');
-  if (await slider.getAttribute('aria-valuenow') !== '0') throw Error('Slider lower bound failed');
-  await slider.press('End');
-  await slider.press('ArrowRight');
-  if (await slider.getAttribute('aria-valuenow') !== '100') throw Error('Slider upper bound failed');
-  const comparison = slider.locator('..');
-  const comparisonBox = await comparison.boundingBox();
-  const middle = comparisonBox.y + comparisonBox.height / 2;
-  await interactionPage.mouse.move(comparisonBox.x + comparisonBox.width * 0.8, middle);
-  await interactionPage.mouse.down();
-  await interactionPage.mouse.move(comparisonBox.x + comparisonBox.width * 0.5, middle, { steps: 5 });
-  await interactionPage.mouse.up();
-  if (await slider.getAttribute('aria-valuenow') !== '50') throw Error('Comparison mouse drag failed');
-  const chip = story.getByRole('button', { name: 'No chemicals' });
-  await chip.hover();
-  const chipDetail = story.getByText('No chemical paint or rust strippers.');
-  await chipDetail.waitFor({ state: 'visible' });
-  await chip.focus();
-  await chip.press('Escape');
-  await chipDetail.waitFor({ state: 'hidden' });
-  await chip.press('Enter');
-  await chipDetail.waitFor({ state: 'visible' });
-  await chip.press('Space');
-  await chipDetail.waitFor({ state: 'hidden' });
-  await comparison.evaluate((frame) => {
-    const rect = frame.getBoundingClientRect();
-    window.scrollBy({ top: rect.top - (innerHeight - rect.height) / 2 - 44, behavior: 'instant' });
-  });
-  await chip.blur();
-  await interactionPage.screenshot({ path: 'artifacts/about-redesign-desktop-story.png' });
 
   const steps = interactionPage.locator('section[aria-labelledby="steps-desktop-title"]');
   const sticky = steps.locator('[class*="stepsSticky"]');
@@ -177,8 +163,6 @@ try {
 
   await interactionPage.emulateMedia({ reducedMotion: 'reduce' });
   await interactionPage.waitForFunction(() => [...document.querySelectorAll('[data-about-word]')].every((word) => Number(getComputedStyle(word).opacity) === 1));
-  const mediaTransform = await story.locator('[class*="comparisonImages"]').evaluate((element) => getComputedStyle(element).transform);
-  if (mediaTransform !== 'none') throw Error('Reduced motion does not reset the photo transform');
   if (interactionErrors.length) throw Error(interactionErrors.join('\n'));
   await interactionPage.close();
 
@@ -196,9 +180,6 @@ try {
     }
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   }
-  const touchChip = mobile.getByRole('button', { name: 'Test first' });
-  await touchChip.tap();
-  await mobile.getByText('We check a small area before the main work.').waitFor({ state: 'visible' });
   const rail = mobile.locator('#steps-rail');
   await mobile.getByRole('button', { name: '04 · Final check' }).tap();
   await mobile.locator('[aria-controls="steps-rail"][aria-current="step"][aria-label^="04"]').waitFor();
@@ -207,13 +188,6 @@ try {
   await mobile.screenshot({ path: 'artifacts/about-redesign-mobile-step.png' });
   await swipe(rail, 0.07, 0.9);
   await mobile.locator('[aria-controls="steps-rail"][aria-current="step"]:not([aria-label^="04"])').waitFor();
-  const touchSlider = mobile.getByRole('slider');
-  await swipe(touchSlider.locator('..'), 0.25, 0.75);
-  if (Number(await touchSlider.getAttribute('aria-valuenow')) < 70) throw Error('Comparison touch drag failed');
-  await mobile.locator('#story-title').evaluate((heading) => {
-    window.scrollBy({ top: heading.getBoundingClientRect().top - 142, behavior: 'instant' });
-  });
-  await mobile.screenshot({ path: 'artifacts/about-redesign-mobile-story.png' });
   await touch.detach();
   await mobile.close();
   console.log(JSON.stringify({ ok: true, results }, null, 2));
