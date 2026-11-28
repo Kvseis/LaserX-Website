@@ -10,7 +10,7 @@ export default function MerfectCredit({ label }: { label: string }) {
       <span className={styles.label}>{label}</span>
       <span className={styles.signature}>
         <strong className={styles.brand}>merfect<span>.</span></strong>
-        <span className={styles.phone}>077 390 00 28</span>
+        <span className={styles.phone}>+994 77 390 00 28</span>
       </span>
     </span>
   </a>;
