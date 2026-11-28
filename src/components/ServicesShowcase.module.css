@@ -3,6 +3,9 @@
 .intro { min-height: 132px; margin-bottom: 28px; display: flex; align-items: end; justify-content: space-between; gap: 32px; }
 .services h2 { max-width: 680px; margin: 0; font-size: clamp(42px, 5.2vw, 76px); line-height: .98; letter-spacing: -.065em; font-weight: 620; text-wrap: balance; }
 .services h2 span { color: #b51e24; }
+.overview .intro { align-items: start; }
+.overviewDetails { max-width: 46ch; margin: 0; color: #474943; font-size: 16px; line-height: 1.5; }
+.overviewLinks { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; }
 .link { margin-bottom: 4px; padding-bottom: 7px; display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; border-bottom: 1px solid currentColor; font-size: 13px; font-weight: 650; transition: color 180ms ease; }
 .link:hover, .link:focus-visible { color: var(--red); }
 .link svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -23,6 +26,7 @@
 .service p { margin: 10px 0 0; color: #eeede9; font-size: 13px; line-height: 1.45; text-wrap: pretty; }
 .media { position: absolute; inset: 0; overflow: hidden; }
 .media::after { position: absolute; inset: 0; content: ''; background: linear-gradient(180deg, rgba(0,0,0,.23), transparent 35%, rgba(0,0,0,.15) 45%, rgba(0,0,0,.88)); pointer-events: none; }
+.overview .media::after { background: linear-gradient(180deg, #0003, transparent 18%, #0009 57%, #000e); }
 .media img { object-fit: cover; transition: transform 900ms cubic-bezier(.22,1,.36,1); }
 .service:hover .media img, .service:focus-within .media img { transform: scale(1.055); }
 .controls { margin-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
@@ -41,6 +45,7 @@
 .services[data-scroll='page'] .inner { position: sticky; top: 92px; padding-block: 20px; }
 .services[data-scroll='page'] .intro { min-height: 0; }
 .services[data-scroll='page'] .service, .services[data-scroll='page'] .brandCard { height: clamp(260px, calc(100svh - 470px), 490px); }
+.overview[data-scroll='page'] .service, .overview[data-scroll='page'] .brandCard { height: clamp(300px, calc(100svh - 420px), 490px); }
 .services[data-scroll='page'] .grid { overflow-x: hidden; }
 .services[data-scroll='page'] .brandMessage { margin-bottom: 18px; }
 @media (max-width: 760px) {
@@ -48,6 +53,8 @@
   .intro { min-height: 0; margin-bottom: 26px; display: block; }
   .services h2 { font-size: clamp(38px, 9vw, 52px); }
   .link { margin-top: 22px; font-size: 12px; }
+  .overviewDetails { margin-top: 12px; }
+  .overviewLinks .link { margin-top: 0; }
   .grid { grid-auto-columns: min(76vw, 310px); gap: 10px; scroll-snap-type: x mandatory; }
   .service, .brandCard { height: 420px; }
   .cardContent { padding: 19px; }

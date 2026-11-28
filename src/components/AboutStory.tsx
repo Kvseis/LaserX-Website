@@ -3,7 +3,7 @@ import type { AboutCopy } from '@/lib/about-copy';
 import styles from './AboutPage.module.css';
 
 export default function AboutStory({ about }: {
-  about: Pick<AboutCopy, 'storyLabel' | 'storyTitle' | 'storyDescription' | 'storyImage'>;
+  about: Pick<AboutCopy, 'storyLabel' | 'storyTitle' | 'storyDescription' | 'storyImageAlt'>;
 }) {
   return (
     <section className={styles.storySection} aria-labelledby="story-title">
@@ -15,16 +15,14 @@ export default function AboutStory({ about }: {
             {about.storyDescription.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </div>
         </div>
-        <figure className={styles.storyFigure}>
-          <Image
-            src="/images/about-machined-steel.webp"
-            alt={about.storyImage.alt}
-            width={1440}
-            height={1080}
-            sizes="(min-width: 1400px) 620px, (min-width: 900px) 46vw, (min-width: 730px) 680px, 93vw"
-          />
-          <figcaption>{about.storyImage.caption}</figcaption>
-        </figure>
+        <Image
+          className={styles.storyImage}
+          src="/images/about-machined-steel.webp"
+          alt={about.storyImageAlt}
+          width={1440}
+          height={1080}
+          sizes="(min-width: 1400px) 620px, (min-width: 900px) 46vw, (min-width: 730px) 680px, 93vw"
+        />
       </div>
     </section>
   );

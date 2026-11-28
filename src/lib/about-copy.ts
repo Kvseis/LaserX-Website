@@ -4,7 +4,8 @@ export type AboutCopy = {
   heroTitle: string; heroIntro: string; heroCta: string; heroAlt: string;
   breadcrumbHome: string;
   storyLabel: string; storyTitle: string; storyDescription: [string, string];
-  storyImage: { alt: string; caption: string };
+  storyImageAlt: string;
+  principles: { title: string; statement: string; values: { title: string; text: string }[] };
   applicationsTitle: string; applicationsIntro: string;
   serviceDetails: [string, string, string, string, string, string, string, string];
   resultsLink: string; technologyLink: string;
@@ -27,11 +28,17 @@ const aboutCopy: Record<Locale, AboutCopy> = {
       'Pas metalın emal izlərini, his isə daşın naxışını gizlədir. LaserX-də lazer impulslarını çıxarılacaq qata yönəldirik. Məqsədimiz səthin formasını və fakturasını qoruyaraq həmin qatı təmizləməkdir.',
       'Boya və pası kimyəvi təmizləyici və qumlama tətbiq etmədən çıxarırıq. Lazerin gücünü və iş rejimini kiçik sahədə sınaqdan keçiririk. Sınaq əsas işə başlamazdan əvvəl səthin necə reaksiya verdiyini göstərir.',
     ],
-    storyImage: {
-      alt: 'Polad qəlibin paslı və təmiz hissələri, səthdə görünən incə emal izləri',
-      caption: 'Polad qəlibdə lazer təmizləməsinin AI ilə hazırlanmış illüstrasiyası',
+    storyImageAlt: 'Paslı və təmiz hissələri olan polad qəlibin AI illüstrasiyası',
+    principles: {
+      title: 'İş prinsiplərimiz',
+      statement: 'Müasir texnologiyanı səthə uyğun yanaşma ilə birləşdiririk.',
+      values: [
+        { title: 'Texnologiya', text: 'Lazer enerjisini arzuolunmaz qata yönəldirik.' },
+        { title: 'Nəticə', text: 'Təmizlənmiş səthi işin sonunda yoxlayırıq.' },
+        { title: 'Əlaqə', text: 'İşin həcmini və gedişini sizinlə razılaşdırırıq.' },
+      ],
     },
-    applicationsTitle: 'Nəyi təmizləyirik?',
+    applicationsTitle: 'Nələri təmizləyirik?',
     applicationsIntro: 'İstehsalat avadanlığına qulluqdan daş və ağac bərpasına qədər. Üsulu səthin materialına, çıxarılacaq qata və işin həcminə görə seçirik.',
     serviceDetails: [
       'Flanş, alət və avadanlıq hissələrindən pası və oksidi təmizləyirik. Bu, metalı yoxlamaya və ya yeni örtüyə hazırlamaq üçün istifadə oluna bilər.',
@@ -71,9 +78,15 @@ const aboutCopy: Record<Locale, AboutCopy> = {
       'Rust hides machining marks in metal. Soot obscures the detail in stone. At LaserX, we direct laser pulses at the layer we want to remove, with the aim of preserving the shape and texture underneath.',
       'We remove paint and rust without chemical strippers or abrasive blasting. We test the laser settings on a small area first to see how the material responds before starting the main work.',
     ],
-    storyImage: {
-      alt: 'Rusted and cleaned areas of a steel die with fine machining marks visible on the surface',
-      caption: 'AI-generated illustration of laser cleaning on a steel die',
+    storyImageAlt: 'AI-generated illustration of a steel die with rusted and cleaned areas',
+    principles: {
+      title: 'How we work',
+      statement: 'We combine modern technology with an approach suited to each surface.',
+      values: [
+        { title: 'Technology', text: 'We direct laser energy at the unwanted layer.' },
+        { title: 'Results', text: 'We inspect the cleaned surface before handing it over.' },
+        { title: 'Communication', text: 'We discuss your project and explain the work clearly.' },
+      ],
     },
     applicationsTitle: 'What we clean',
     applicationsIntro: 'Our work ranges from industrial maintenance to stone and wood restoration. We assess the material, the layer to be removed and the size of the job.',
@@ -115,9 +128,15 @@ const aboutCopy: Record<Locale, AboutCopy> = {
       'Ржавчина скрывает следы обработки металла, а сажа закрывает рисунок камня. В LaserX мы направляем лазерные импульсы на удаляемый слой, чтобы сохранить форму и фактуру материала.',
       'Для удаления краски и ржавчины мы обходимся без химических смывок и пескоструйной обработки. Сначала проверяем настройки лазера на небольшом участке и смотрим, как реагирует материал.',
     ],
-    storyImage: {
-      alt: 'Ржавый и очищенный участки стальной формы с видимыми следами механической обработки',
-      caption: 'Лазерная очистка стальной формы. Иллюстрация создана с помощью ИИ.',
+    storyImageAlt: 'Созданная с помощью ИИ иллюстрация стальной формы с ржавым и очищенным участками',
+    principles: {
+      title: 'Наши принципы',
+      statement: 'Современная технология и подход с учётом особенностей поверхности.',
+      values: [
+        { title: 'Технология', text: 'Направляем энергию лазера на нежелательный слой.' },
+        { title: 'Результат', text: 'Проверяем очищенную поверхность перед сдачей работы.' },
+        { title: 'Общение', text: 'Обсуждаем ваш проект и понятно объясняем ход работы.' },
+      ],
     },
     applicationsTitle: 'Что мы очищаем',
     applicationsIntro: 'От обслуживания оборудования до реставрации камня и дерева. Учитываем материал, свойства удаляемого слоя и объём работ.',
@@ -159,9 +178,15 @@ const aboutCopy: Record<Locale, AboutCopy> = {
       'Pas, metalin işleme izlerini, is ise taşın desenini örter. LaserX’te lazer darbelerini temizlenecek katmana yöneltiyoruz. Amacımız yüzeyin biçimini ve dokusunu korumak.',
       'Boyayı ve pası kimyasal sökücü veya kumlama kullanmadan temizliyoruz. Asıl işe başlamadan önce küçük bir alanda lazer ayarlarını deniyor ve malzemenin tepkisini gözlemliyoruz.',
     ],
-    storyImage: {
-      alt: 'İnce işleme izleri görülen çelik kalıbın paslı ve temizlenmiş kısımları',
-      caption: 'Çelik kalıpta lazerle temizleme. Yapay zekâyla oluşturulmuş temsili görsel.',
+    storyImageAlt: 'Paslı ve temizlenmiş kısımları olan çelik kalıbın yapay zekâyla oluşturulmuş görseli',
+    principles: {
+      title: 'Çalışma ilkelerimiz',
+      statement: 'Modern teknolojiyi yüzeye uygun bir yaklaşımla birleştiriyoruz.',
+      values: [
+        { title: 'Teknoloji', text: 'Lazer enerjisini istenmeyen katmana yönlendiririz.' },
+        { title: 'Sonuç', text: 'İşi teslim etmeden önce temizlenen yüzeyi kontrol ederiz.' },
+        { title: 'İletişim', text: 'Projenizi konuşur, çalışma sürecini açıkça anlatırız.' },
+      ],
     },
     applicationsTitle: 'Neleri temizliyoruz?',
     applicationsIntro: 'Endüstriyel ekipman bakımından taş ve ahşap restorasyonuna kadar çalışıyoruz. Yöntemi malzemeye, çıkarılacak katmana ve işin kapsamına göre belirliyoruz.',

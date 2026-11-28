@@ -51,7 +51,7 @@ try {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (overflow > 1) throw Error(`${locale}/${width}: overflow ${overflow}`);
       const clippedContent = await page.locator('main h1, main h2, main h3, main p').evaluateAll((elements) => elements.filter((element) => {
-        if (element.closest('#steps-rail')) return false;
+        if (element.closest('#steps-rail, #services-rail')) return false;
         const rect = element.getBoundingClientRect();
         return rect.left < -1 || rect.right > innerWidth + 1;
       }).map((element) => element.textContent));
@@ -60,14 +60,22 @@ try {
       if (await story.locator('[class*="storyBody"] > p').count() !== 2) {
         throw Error(`${locale}/${width}: About story description is incomplete`);
       }
-      const storyImage = story.locator('figure img[src*="about-machined-steel.webp"]');
+      const storyImage = story.locator('img[src*="about-machined-steel.webp"]');
       const frame = await storyImage.boundingBox();
       if (!frame || Math.abs(frame.height - frame.width * 0.75) > 1 || frame.width > 680
-        || !await story.locator('figcaption').isVisible() || !await storyImage.getAttribute('alt')) {
-        throw Error(`${locale}/${width}: story artwork or caption is missing or has the wrong dimensions`);
+        || await story.locator('figcaption').count() || !await storyImage.getAttribute('alt')) {
+        throw Error(`${locale}/${width}: wrong story artwork dimensions, alternate text or caption`);
+      }
+      const principles = page.locator('#principles[aria-labelledby="principles-title"]');
+      if (await principles.locator('article h3').count() !== 3 || await principles.locator('article p').count() !== 3) {
+        throw Error(`${locale}/${width}: About principles are incomplete`);
       }
       const applications = page.locator('section[aria-labelledby="applications-title"]');
-      if (await applications.locator('li h3').count() !== 8 || await applications.locator('li p').count() !== 8
+      const servicesRail = applications.locator('#services-rail');
+      if (await servicesRail.locator('article h3').count() !== 8 || await servicesRail.locator('article p').count() !== 8
+        || await servicesRail.locator('article img').count() !== 8
+        || await applications.locator('button[aria-controls="services-rail"]').count() !== 2
+        || await applications.getAttribute('data-scroll') !== 'native'
         || await applications.locator(`a[href="${prefix || '/'}#neticeler"]`).count() !== 1
         || await applications.locator(`a[href="${prefix}/technology"]`).count() !== 1
         || await page.locator('section[aria-labelledby="equipment-title"] a[href^="https://wa.me/994553900028?text="]').count() !== 1) {
@@ -100,15 +108,14 @@ try {
         await page.locator(`#main-navigation a[href="${prefix}/about"]`).click();
         await page.waitForURL(`**${prefix}/about`);
       }
-      for (const image of await page.locator('main img:visible').all()) {
-        await image.evaluate(async (img) => {
-          img.scrollIntoView({ block: 'center', behavior: 'instant' });
-          await img.decode();
-        });
-      }
+      await page.locator('main img:visible').evaluateAll(async (images) => {
+        images.forEach((img) => { img.loading = 'eager'; });
+        await Promise.all(images.map((img) => img.decode()));
+      });
       if (width < 768) await mobileSteps.locator('#steps-rail').evaluate((rail) => rail.scrollTo({ left: 0, behavior: 'instant' }));
       if (locale === 'az' && [390, 1440].includes(width)) {
         const style = '.site-header, nextjs-portal { visibility: hidden; }';
+        await principles.screenshot({ path: `artifacts/about-principles-az-${width}.png`, style });
         await story.screenshot({ path: `artifacts/about-story-az-${width}.png`, style });
         await applications.screenshot({ path: `artifacts/about-applications-az-${width}.png`, style });
       }
@@ -136,6 +143,15 @@ try {
   if (!await focused.evaluate((element) => document.activeElement === element && getComputedStyle(element).outlineStyle === 'solid')) {
     throw Error('Application links need a visible keyboard focus');
   }
+  const applications = interactionPage.locator('section[aria-labelledby="applications-title"][data-scroll="page"]');
+  const nextService = applications.getByRole('button', { name: 'Next services' });
+  await nextService.focus();
+  if (!await nextService.evaluate((element) => document.activeElement === element && getComputedStyle(element).outlineStyle === 'solid')) {
+    throw Error('The next service button needs a visible keyboard focus');
+  }
+  const initialServiceScroll = await applications.locator('#services-rail').evaluate((rail) => rail.scrollLeft);
+  await interactionPage.keyboard.press('Enter');
+  await interactionPage.waitForFunction((initial) => document.querySelector('#services-rail').scrollLeft > initial + 100, initialServiceScroll);
 
   const steps = interactionPage.locator('section[aria-labelledby="steps-desktop-title"]');
   const sticky = steps.locator('[class*="stepsSticky"]');
@@ -162,6 +178,7 @@ try {
   }
 
   await interactionPage.emulateMedia({ reducedMotion: 'reduce' });
+  await interactionPage.locator('section[aria-labelledby="applications-title"][data-scroll="native"]').waitFor();
   await interactionPage.waitForFunction(() => [...document.querySelectorAll('[data-about-word]')].every((word) => Number(getComputedStyle(word).opacity) === 1));
   if (interactionErrors.length) throw Error(interactionErrors.join('\n'));
   await interactionPage.close();
@@ -180,6 +197,9 @@ try {
     }
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   }
+  const mobileServices = mobile.locator('#services-rail');
+  await swipe(mobileServices, 0.9, 0.12);
+  await mobile.waitForFunction(() => document.querySelector('#services-rail').scrollLeft > 100);
   const rail = mobile.locator('#steps-rail');
   await mobile.getByRole('button', { name: '04 · Final check' }).tap();
   await mobile.locator('[aria-controls="steps-rail"][aria-current="step"][aria-label^="04"]').waitFor();

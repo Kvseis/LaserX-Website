@@ -9,6 +9,7 @@ import SiteFooter from './SiteFooter';
 import ContactBanner from './ContactBanner';
 import AboutReveal from './AboutReveal';
 import AboutStory from './AboutStory';
+import ServicesShowcase from './ServicesShowcase';
 import Steps from './Steps';
 import ButtonArrow from './ButtonArrow';
 import styles from './AboutPage.module.css';
@@ -54,29 +55,39 @@ export default function AboutPage({ locale, copy }: { locale: Locale; copy: Site
         </section>
 
         <div className={styles.editorial}>
-          <AboutStory about={about} />
-          <section className={styles.servicesSection} id="principles" aria-labelledby="applications-title">
+          <section className={styles.principles} id="principles" aria-labelledby="principles-title">
             <div className={styles.container}>
-              <div className={styles.servicesIntro}>
-                <h2 id="applications-title">{about.applicationsTitle}</h2>
+              <div className={styles.principlesIntro}>
+                <h2 id="principles-title">{about.principles.title}</h2>
                 <p className={styles.statement} data-about-text>
-                  {about.applicationsIntro.split(' ').map((word, index) => <span key={index} data-about-word>{word}{' '}</span>)}
+                  {about.principles.statement.split(' ').map((word, index) => <span key={index} data-about-word>{word}{' '}</span>)}
                 </p>
               </div>
-              <ul className={styles.servicesList}>
-                {copy.services.items.map(([title], index) => (
-                  <li key={title}>
+              <div className={styles.values}>
+                {about.principles.values.map(({ title, text }) => (
+                  <article key={title}>
                     <h3>{title}</h3>
-                    <p>{about.serviceDetails[index]}</p>
-                  </li>
+                    <p>{text}</p>
+                  </article>
                 ))}
-              </ul>
-              <div className={styles.servicesLinks}>
-                <a href={`${homePath}#neticeler`}>{about.resultsLink}<ButtonArrow /></a>
-                <a href={sitePath(locale, 'technology')}>{about.technologyLink}<ButtonArrow /></a>
               </div>
             </div>
           </section>
+          <AboutStory about={about} />
+          <ServicesShowcase
+            copy={{
+              ...copy.services,
+              link: about.technologyLink,
+              items: copy.services.items.map(([title, description], index) => [title, about.serviceDetails[index] ?? description]),
+            }}
+            technologyPath={sitePath(locale, 'technology')}
+            overview={{
+              title: about.applicationsTitle,
+              description: about.applicationsIntro,
+              resultsHref: `${homePath}#neticeler`,
+              resultsLabel: about.resultsLink,
+            }}
+          />
           <Steps label={about.processLabel} title={about.processTitle} titles={about.process} details={about.processDetails} />
           <section className={styles.equipmentSection} aria-labelledby="equipment-title">
             <div className={`${styles.container} ${styles.equipment}`}>

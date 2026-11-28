@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import type { SiteCopy } from '@/lib/messages/az';
+import ButtonArrow from './ButtonArrow';
 import styles from './ServicesShowcase.module.css';
 
 const serviceImages = [
@@ -56,14 +57,16 @@ const serviceIcons = [
   },
 ];
 
-export default function ServicesShowcase({ copy, technologyPath }: {
+export default function ServicesShowcase({ copy, technologyPath, overview }: {
   copy: SiteCopy['services'];
   technologyPath: string;
+  overview?: { title: string; description: string; resultsHref: string; resultsLabel: string };
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
+  const headingId = overview ? 'applications-title' : 'xidmetler-basliq';
 
   useEffect(() => {
     const rail = railRef.current;
@@ -136,16 +139,31 @@ export default function ServicesShowcase({ copy, technologyPath }: {
   };
 
   return (
-    <section ref={sectionRef} className={styles.services} id="xidmetler" aria-labelledby="xidmetler-basliq">
+    <section
+      ref={sectionRef}
+      className={overview ? `${styles.services} ${styles.overview}` : styles.services}
+      id="xidmetler"
+      aria-labelledby={headingId}
+    >
       <div ref={stageRef} className={styles.inner}>
         <div className={styles.intro}>
-          <h2 id="xidmetler-basliq" data-motion-reveal>{copy.heading[0]} <span>{copy.heading[1]}</span></h2>
-          <a className={styles.link} href={`${technologyPath}#tetbiqler`}>
-            {copy.link}
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
-          </a>
+          <h2 id={headingId} data-motion-reveal>{overview?.title ?? <>{copy.heading[0]} <span>{copy.heading[1]}</span></>}</h2>
+          {overview ? (
+            <div className={styles.overviewDetails}>
+              <p>{overview.description}</p>
+              <div className={styles.overviewLinks}>
+                <a className={styles.link} href={overview.resultsHref}>{overview.resultsLabel}<ButtonArrow /></a>
+                <a className={styles.link} href={technologyPath}>{copy.link}<ButtonArrow /></a>
+              </div>
+            </div>
+          ) : (
+            <a className={styles.link} href={`${technologyPath}#tetbiqler`}>
+              {copy.link}
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
+            </a>
+          )}
         </div>
-        <div className={styles.grid} ref={railRef} onScroll={updateProgress}>
+        <div className={styles.grid} ref={railRef} onScroll={updateProgress} id="services-rail">
           <div className={styles.brandCard}>
             <Image unoptimized src="/images/laserx-mark-128.webp" width={54} height={54} alt="LaserX" />
             <div className={styles.brandMessage}><p>{copy.statement}</p></div>
@@ -166,8 +184,8 @@ export default function ServicesShowcase({ copy, technologyPath }: {
         <div className={styles.controls}>
           <span className={styles.track}><span style={{ transform: `scaleX(${Math.max(.15, progress)})` }} /></span>
           <div className={styles.arrows}>
-            <button type="button" aria-label={copy.previous} onClick={() => move(-1)} disabled={progress <= .001}>←</button>
-            <button type="button" aria-label={copy.next} onClick={() => move(1)} disabled={progress >= .999}>→</button>
+            <button type="button" aria-label={copy.previous} aria-controls="services-rail" onClick={() => move(-1)} disabled={progress <= .001}>←</button>
+            <button type="button" aria-label={copy.next} aria-controls="services-rail" onClick={() => move(1)} disabled={progress >= .999}>→</button>
           </div>
         </div>
       </div>
