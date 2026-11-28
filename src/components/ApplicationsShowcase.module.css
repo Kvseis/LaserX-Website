@@ -71,16 +71,17 @@
   display: grid;
   place-items: center;
   color: var(--tech-red);
-  border: 1px solid var(--tech-red);
+  background-color: rgb(239 81 73 / 8%);
+  border: 1px solid rgb(239 81 73 / 35%);
   border-radius: 50%;
 }
 
 .applicationGrid svg {
-  width: 42px;
-  height: 42px;
+  width: 34px;
+  height: 34px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -114,7 +115,7 @@
   .applicationGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .applicationGrid article { min-height: 150px; padding: 20px 8px; }
   .applicationGrid article > span { width: 56px; height: 56px; }
-  .applicationGrid svg { width: 32px; height: 32px; }
+  .applicationGrid svg { width: 28px; height: 28px; }
   .applicationGrid h3 { margin-top: 14px; font-size: 11px; }
 }
 

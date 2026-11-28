@@ -197,7 +197,7 @@ const az = {
     applicationsDescription: 'İstehsalatdan tarixi bərpaya qədər müxtəlif səth və sahələr üçün.',
     applications: [
       'Avadanlığa qulluq', 'Avtomobil', 'Aviasiya', 'Tikinti', 'Yanğın izləri', 'Qida sənayesi',
-      'Tarixi bərpa', 'Maşın təmizliyi', 'İstehsalat', 'Dəniz sənayesi', 'Boru xətləri', 'Enerji obyektləri',
+      'Tarixi bərpa', 'Maşın', 'İstehsalat', 'Dəniz sənayesi', 'Boru xətləri', 'Enerji obyektləri',
     ],
     contactTitle: 'Səthiniz üçün düzgün yanaşmanı seçək.',
     contactAlt: 'Lazerlə təmizlənmiş metal səth',

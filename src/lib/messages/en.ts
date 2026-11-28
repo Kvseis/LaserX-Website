@@ -199,7 +199,7 @@ const en: SiteCopy = {
     applicationsDescription: 'For a range of surfaces and industries, from manufacturing to heritage restoration.',
     applications: [
       'Equipment maintenance', 'Automotive', 'Aviation', 'Construction', 'Fire damage', 'Food industry',
-      'Heritage restoration', 'Machinery cleaning', 'Manufacturing', 'Marine', 'Pipelines', 'Energy facilities',
+      'Heritage restoration', 'Machinery', 'Manufacturing', 'Marine', 'Pipelines', 'Energy facilities',
     ],
     contactTitle: 'Let’s find the right approach for your surface.',
     contactAlt: 'A metal surface after laser cleaning',

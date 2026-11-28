@@ -199,7 +199,7 @@ const tr: SiteCopy = {
     applicationsDescription: 'Üretimden tarihi restorasyona kadar farklı yüzeyler ve sektörler için.',
     applications: [
       'Ekipman bakımı', 'Otomotiv', 'Havacılık', 'İnşaat', 'Yangın izleri', 'Gıda sektörü',
-      'Tarihi restorasyon', 'Makine temizliği', 'Üretim', 'Denizcilik', 'Boru hatları', 'Enerji tesisleri',
+      'Tarihi restorasyon', 'Makine', 'Üretim', 'Denizcilik', 'Boru hatları', 'Enerji tesisleri',
     ],
     contactTitle: 'Yüzeyiniz için doğru yöntemi birlikte seçelim.',
     contactAlt: 'Lazerle temizlenmiş metal yüzey',
