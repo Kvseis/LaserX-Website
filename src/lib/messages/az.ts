@@ -74,6 +74,7 @@ const az = {
     booking: 'Xidmət sifariş et',
     description: 'Metal, daş və ağac üçün dəqiq lazer təmizləmə. Hər səthə uyğun yanaşma.',
     contact: 'Sualınız var? Bizimlə əlaqə saxlayın.',
+    developerCredit: 'Saytı hazırlayan',
   },
   city: 'Bakı',
   location: 'Bakı, Azərbaycan',
