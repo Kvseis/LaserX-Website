@@ -11,9 +11,10 @@
   position: relative;
   height: var(--stage-height);
   overflow: hidden;
-  background: #f7f4eb url('/images/laserx-scroll-poster.webp') var(--metal-focus) center / cover no-repeat;
+  background: #f7f4eb;
 }
 
+.poster,
 .video,
 .woodMedia video,
 .woodMedia canvas {
@@ -25,7 +26,9 @@
   object-position: center;
 }
 
-.video { object-position: var(--metal-focus) center; }
+.poster, .video { object-position: var(--metal-focus) center; }
+.poster { display: var(--film-media-display, block); }
+.section[data-metal-near] { --film-media-display: block; }
 
 .woodScene,
 .dustVeil,
@@ -94,13 +97,13 @@
   transform-origin: left;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .section:not([data-static='true']) {
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .section:not([data-static='true'], :global([data-initial-film-mode='static']) > *) {
     height: calc(var(--stage-height) + var(--scroll-travel) * (1 + var(--metal-scroll-extra)) + var(--hero-scroll, 0px));
   }
-  .section:not([data-static='true']) .stage { position: sticky; top: 0; isolation: isolate; }
+  .section:not([data-static='true'], :global([data-initial-film-mode='static']) > *) .stage { position: sticky; top: 0; isolation: isolate; }
   .section[data-static='false'][data-media='video'] video,
-  .section[data-static='false'][data-media='frames'] canvas[data-frame],
+  .section[data-static='false'][data-media='frames'] canvas[data-frame] { display: var(--film-media-display, block); }
   .section[data-static='false'] .woodScene,
   .section[data-static='false'] .dustVeil,
   .section[data-static='false'] .dustCloud[data-frame] { display: block; }
@@ -118,8 +121,10 @@
   .woodMedia {
     position: relative;
     height: var(--stage-height);
-    background: #17120e url('/images/laserx-wood-poster.webp') center / cover no-repeat;
+    background: #17120e center / cover no-repeat;
   }
+
+  .section[data-wood-near] .woodMedia { background-image: url('/images/laserx-wood-poster.webp'); }
 
   .dustVeil,
   .dustCloud {
@@ -161,7 +166,7 @@
     container-type: inline-size;
     background: #f0e4de;
   }
-  .stage::before,
+  .poster,
   .video {
     --metal-image-width: calc(var(--stage-height) * 16 / 9);
     --metal-offset: clamp(
@@ -170,13 +175,7 @@
       0px
     );
   }
-  .stage::before {
-    position: absolute;
-    inset: 0;
-    content: '';
-    background: url('/images/laserx-scroll-poster.webp') var(--metal-offset) center / cover no-repeat;
-  }
-  .video { object-position: var(--metal-offset) center; }
+  .poster, .video { object-position: var(--metal-offset) center; }
   .woodMedia canvas { object-position: 32% center; }
   .content {
     width: calc(100% - 36px);

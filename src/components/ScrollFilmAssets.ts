@@ -11,6 +11,7 @@ export const filmSheets = {
 export type FilmScene = keyof typeof filmSheets;
 
 type FilmConnection = EventTarget & { saveData?: boolean; effectiveType?: string };
+export const staticFilmConnectionTypes = ['slow-2g', '2g'];
 
 export function getFilmConnection() {
   return (navigator as Navigator & { connection?: FilmConnection }).connection;
@@ -18,7 +19,7 @@ export function getFilmConnection() {
 
 export function usesStaticFilm(reducedMotion: boolean, connection?: FilmConnection) {
   return reducedMotion || Boolean(connection?.saveData) ||
-    ['slow-2g', '2g'].includes(connection?.effectiveType ?? '');
+    staticFilmConnectionTypes.includes(connection?.effectiveType ?? '');
 }
 
 export function filmSheetPath(scene: FilmScene, index: number) {

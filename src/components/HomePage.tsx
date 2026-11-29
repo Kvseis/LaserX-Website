@@ -19,6 +19,9 @@ import HomeOpening from './HomeOpening';
 import openingStyles from './HomeOpening.module.css';
 
 const heroImageId = 'home-hero-image';
+const heroSky = '/images/hero-sky.webp';
+const narrowHeroSky = '/images/hero-sky-narrow.webp';
+const narrowHeroMedia = '(width <= 760px)';
 const resultIds = ['rust', 'coating', 'mold', 'grease', 'graffiti', 'soot', 'biofilm', 'wood'];
 const onest = Onest({ subsets: ['latin'], display: 'swap' });
 
@@ -27,6 +30,8 @@ export default function HomePage({ locale, copy }: { locale: Locale; copy: SiteC
   const technologyPath = sitePath(locale, 'technology');
 
   return <HomeLoadingScreen imageId={heroImageId} copy={home.loading}>
+    <link rel="preload" as="image" href={narrowHeroSky} media={narrowHeroMedia} fetchPriority="high" />
+    <link rel="preload" as="image" href={heroSky} media="(width > 760px)" fetchPriority="high" />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'Organization',
@@ -44,8 +49,8 @@ export default function HomePage({ locale, copy }: { locale: Locale; copy: SiteC
         <section className={`hero ${onest.className}`}>
           <div className={openingStyles.backdrop} aria-hidden="true">
             <picture>
-              <source media="(max-width: 760px)" srcSet="/images/hero-sky-narrow.webp" />
-              <Image id={heroImageId} className="hero-sky" src="/images/hero-sky.webp" alt="" fill unoptimized loading="eager" fetchPriority="high" />
+              <source media={narrowHeroMedia} srcSet={narrowHeroSky} />
+              <Image id={heroImageId} className="hero-sky" src={heroSky} alt="" fill unoptimized loading="eager" fetchPriority="high" />
             </picture>
             <div className="hero-shade" />
           </div>
@@ -63,7 +68,7 @@ export default function HomePage({ locale, copy }: { locale: Locale; copy: SiteC
           </div>
         </section>
       }>
-        <ScrollCleaningFilm copy={home} />
+        <ScrollCleaningFilm copy={home} heroImageId={heroImageId} />
       </HomeOpening>
 
       <section className="results-section" id="neticeler"><div className="results wrap">

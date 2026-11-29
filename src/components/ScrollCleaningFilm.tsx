@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
+import Image from 'next/image';
 import type { SiteCopy } from '@/lib/messages/az';
 import { filmFrameRate, filmSheets, getFilmConnection, metalSource, usesStaticFilm, woodSource } from './ScrollFilmAssets';
 import { createScrollFilmFrames } from './ScrollFilmFrames';
@@ -51,7 +52,7 @@ function seekVideo(video: HTMLVideoElement, progress: number) {
   if (Math.abs(video.currentTime - target) > 0.5 / filmFrameRate) video.currentTime = target;
 }
 
-export default function ScrollCleaningFilm({ copy }: { copy: SiteCopy['home'] }) {
+export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCopy['home']; heroImageId: string }) {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const woodRef = useRef<HTMLVideoElement>(null);
@@ -73,6 +74,8 @@ export default function ScrollCleaningFilm({ copy }: { copy: SiteCopy['home'] })
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const narrowViewport = window.matchMedia('(max-width: 760px)');
     const connection = getFilmConnection();
+    const heroImage = document.getElementById(heroImageId);
+    let heroReady = !(heroImage instanceof HTMLImageElement);
     let frame = 0;
     let isStatic = false;
     let isNear = false;
@@ -107,6 +110,9 @@ export default function ScrollCleaningFilm({ copy }: { copy: SiteCopy['home'] })
       if (isStatic || !isNear) return;
 
       const offset = -section.getBoundingClientRect().top;
+      const approachingFilm = offset >= heroScroll * .25;
+      if (!heroReady && !approachingFilm) return;
+      if (approachingFilm && !section.hasAttribute('data-metal-near')) section.setAttribute('data-metal-near', '');
       const scroll = travel > 0 ? (offset - heroScroll) / travel : 0;
       // Give metal more scroll distance while preserving the timing of the wood and dust scenes.
       const target = clampProgress(scroll <= dustStart + metalScrollExtra
@@ -142,6 +148,7 @@ export default function ScrollCleaningFilm({ copy }: { copy: SiteCopy['home'] })
 
       if (target >= dustPreloadStart && target < dustEnd) dustFrames.preload();
       if (dustActive) dustFrames.paint(dustProgress);
+      if (target >= woodPreloadStart && !section.hasAttribute('data-wood-near')) section.setAttribute('data-wood-near', '');
       if (narrowViewport.matches) {
         if (target >= woodPreloadStart && transition === 0) woodFrames.preload();
         if (transition < 1) {
@@ -164,6 +171,8 @@ export default function ScrollCleaningFilm({ copy }: { copy: SiteCopy['home'] })
       isStatic = usesStaticFilm(reducedMotion.matches, connection);
       section.dataset.static = String(isStatic);
       section.dataset.media = narrowViewport.matches ? 'frames' : 'video';
+      const opening = section.parentElement;
+      if (opening?.dataset.initialFilmMode === 'static') delete opening.dataset.initialFilmMode;
       if (isStatic) {
         wood.pause();
         metal.pause();
@@ -192,6 +201,12 @@ export default function ScrollCleaningFilm({ copy }: { copy: SiteCopy['home'] })
     reducedMotion.addEventListener('change', syncMode);
     narrowViewport.addEventListener('change', syncMode);
     connection?.addEventListener('change', syncMode);
+    if (heroImage instanceof HTMLImageElement) {
+      void heroImage.decode().catch(() => {}).then(() => {
+        heroReady = true;
+        scheduleUpdate();
+      });
+    }
 
     return () => {
       mounted = false;
@@ -210,16 +225,17 @@ export default function ScrollCleaningFilm({ copy }: { copy: SiteCopy['home'] })
       narrowViewport.removeEventListener('change', syncMode);
       connection?.removeEventListener('change', syncMode);
     };
-  }, []);
+  }, [heroImageId]);
 
   return <section ref={sectionRef} id="proses" className={styles.section}
     style={{ '--metal-scroll-extra': metalScrollExtra } as CSSProperties}
     aria-labelledby="cleaning-film-title" aria-describedby="cleaning-film-disclosure">
     <div ref={stageRef} className={styles.stage}>
+      <Image src="/images/laserx-scroll-poster.webp" className={styles.poster} width={1280} height={720}
+        alt="" unoptimized fetchPriority="low" />
       <video
         ref={metalRef}
         className={styles.video}
-        poster="/images/laserx-scroll-poster.webp"
         preload="none"
         muted
         playsInline
@@ -235,7 +251,7 @@ export default function ScrollCleaningFilm({ copy }: { copy: SiteCopy['home'] })
       </div>
       <div className={styles.woodScene}>
         <div className={styles.woodMedia} aria-hidden="true">
-          <video ref={woodRef} poster="/images/laserx-wood-poster.webp" preload="none" muted playsInline />
+          <video ref={woodRef} preload="none" muted playsInline />
           <canvas ref={woodCanvasRef} width={filmSheets.wood.width} height={filmSheets.wood.height} />
         </div>
         <div className={styles.woodCaption}>

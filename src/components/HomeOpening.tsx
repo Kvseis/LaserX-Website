@@ -1,11 +1,18 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import { getFilmConnection, usesStaticFilm } from './ScrollFilmAssets';
+import { staticFilmConnectionTypes } from './ScrollFilmAssets';
 import styles from './HomeOpening.module.css';
 
 const responseMs = 100;
 const stickyTailPx = 180;
+// The request has no fragment or connection details, so resolve these before the opening paints.
+const initialFilmModeScript = `{
+  const connection = navigator.connection;
+  const mode = connection?.saveData || ${JSON.stringify(staticFilmConnectionTypes)}.includes(connection?.effectiveType)
+    ? 'static' : location.hash === '#proses' ? 'anchor' : '';
+  if (mode) document.currentScript.parentElement.dataset.initialFilmMode = mode;
+}`;
 
 function clampProgress(value: number) {
   return Math.max(0, Math.min(1, value));
@@ -27,11 +34,6 @@ export default function HomeOpening({ hero, children }: { hero: ReactNode; child
     const hero = stage?.firstElementChild;
     if (!opening || !stage || !track || !hero) return;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const shortViewport = window.matchMedia('(max-height: 560px)');
-    const connection = getFilmConnection();
-    const directFilmLink = window.location.hash === '#proses';
-    let enabled = false;
     let frame = 0;
     let travel = 0;
     let displayedProgress: number | undefined;
@@ -39,7 +41,7 @@ export default function HomeOpening({ hero, children }: { hero: ReactNode; child
 
     const update = (now: number) => {
       frame = 0;
-      if (!enabled) return;
+      if (!travel) return;
 
       const offset = -opening.getBoundingClientRect().top;
       // Complete the reveal just before the film begins following the scroll.
@@ -69,56 +71,44 @@ export default function HomeOpening({ hero, children }: { hero: ReactNode; child
     };
 
     const scheduleUpdate = () => {
-      if (enabled && !frame) frame = window.requestAnimationFrame(update);
+      if (travel && !frame) frame = window.requestAnimationFrame(update);
     };
 
     const measure = () => {
-      if (!enabled) return;
+      travel = Number.parseFloat(getComputedStyle(opening).getPropertyValue('--hero-scroll')) || 0;
+      opening.toggleAttribute('data-hero-transition', travel > 0);
+      if (!travel) {
+        displayedProgress = undefined;
+        return;
+      }
       const stageBox = stage.getBoundingClientRect();
       const heroBox = hero.getBoundingClientRect();
-      const spacerHeight = Number.parseFloat(getComputedStyle(track, '::after').height);
-      travel = Math.round(spacerHeight - stickyTailPx);
-      opening.style.setProperty('--hero-scroll', `${travel}px`);
       stage.style.setProperty('--hero-top-edge', `${heroBox.top - stageBox.top}px`);
       stage.style.setProperty('--hero-side-edge', `${heroBox.left - stageBox.left}px`);
       stage.style.setProperty('--hero-bottom-edge', `${stageBox.bottom - heroBox.bottom}px`);
       scheduleUpdate();
     };
 
-    const syncMode = () => {
-      enabled = !directFilmLink && !shortViewport.matches && !usesStaticFilm(reducedMotion.matches, connection);
-      opening.toggleAttribute('data-hero-transition', enabled);
-      if (!enabled) {
-        opening.style.removeProperty('--hero-scroll');
-        displayedProgress = undefined;
-        return;
-      }
-      opening.style.setProperty('--hero-sticky-tail', `${stickyTailPx}px`);
-      measure();
-    };
-
     const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(track);
     resizeObserver.observe(stage);
     resizeObserver.observe(hero);
-    syncMode();
+    measure();
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
     window.addEventListener('resize', measure);
-    reducedMotion.addEventListener('change', syncMode);
-    shortViewport.addEventListener('change', syncMode);
-    connection?.addEventListener('change', syncMode);
+    window.addEventListener('hashchange', measure);
 
     return () => {
       resizeObserver.disconnect();
       window.cancelAnimationFrame(frame);
       window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', measure);
-      reducedMotion.removeEventListener('change', syncMode);
-      shortViewport.removeEventListener('change', syncMode);
-      connection?.removeEventListener('change', syncMode);
+      window.removeEventListener('hashchange', measure);
     };
   }, []);
 
-  return <div ref={openingRef} className={`home-opening ${styles.opening}`}>
+  return <div ref={openingRef} className={`home-opening ${styles.opening}`} suppressHydrationWarning>
+    <script dangerouslySetInnerHTML={{ __html: initialFilmModeScript }} />
     <div className={styles.track}>
       <div ref={stageRef} className={styles.stage}>{hero}</div>
     </div>

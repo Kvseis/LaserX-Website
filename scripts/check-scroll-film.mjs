@@ -9,8 +9,8 @@ const browser = useWebKit ? await webkit.launch() : await chromium.launch({
 });
 const artifactDir = path.resolve('artifacts');
 const baseUrl = process.env.LASERX_URL ?? 'http://127.0.0.1:3000';
-const woodSelector = '#proses video[poster*="wood-poster"]';
-const metalSelector = '#proses video[poster*="scroll-poster"]';
+const woodSelector = '#proses [class*="woodMedia"] video';
+const metalSelector = '#proses > div > video';
 const woodFrames = '#proses [class*="woodScene"] canvas';
 const metalFrames = '#proses > div > canvas:not([class*="dustCloud"])';
 const dustFrames = '#proses canvas[class*="dustCloud"]';
@@ -21,6 +21,46 @@ const firstMetalSheet = `${metalSheetPrefix}0.webp`;
 await mkdir(artifactDir, { recursive: true });
 
 try {
+  for (const entry of ['home', 'film link', 'data saver']) {
+    const cold = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
+    const saveData = entry === 'data saver';
+    if (saveData) await cold.addInitScript(() => {
+      Object.defineProperty(navigator, 'connection', { value: Object.assign(new EventTarget(), { saveData: true }) });
+    });
+    let releaseScripts;
+    const scriptsReady = new Promise((resolve) => { releaseScripts = resolve; });
+    await cold.route('**/_next/static/**/*.js', async (route) => {
+      await scriptsReady;
+      await route.continue();
+    });
+    try {
+      const url = new URL(baseUrl);
+      if (entry === 'film link') url.hash = 'proses';
+      await cold.goto(url.href, { waitUntil: 'commit' });
+      const film = cold.locator('#proses');
+      await cold.waitForFunction(() => getComputedStyle(document.querySelector('.site-header')).position === 'fixed');
+      const openingBounds = () => film.evaluate((section) => {
+        const { top, height } = section.getBoundingClientRect();
+        return { top: top + scrollY, height };
+      });
+      const before = await openingBounds();
+      if (await film.getAttribute('data-static') !== null) throw new Error('Expected to capture the opening before hydration');
+      releaseScripts();
+      await cold.locator(`#proses[data-static="${saveData}"]`).waitFor();
+      const after = await openingBounds();
+      if (Math.abs(before.top - after.top) > 1 || Math.abs(before.height - after.height) > 1) {
+        throw new Error(`${entry}: the film moved during hydration: ${JSON.stringify({ before, after })}`);
+      }
+      if (entry === 'home' && await film.locator('img').isVisible()) {
+        throw new Error('The film poster should stay hidden while the hero fills the screen');
+      }
+      console.log(`Cold desktop load (${entry}): the film keeps its initial bounds through hydration`);
+    } finally {
+      releaseScripts();
+      await cold.close();
+    }
+  }
+
   for (const [name, viewport] of [
     ['desktop', { width: 1440, height: 900 }],
     ['mobile', { width: 390, height: 844 }],
@@ -170,14 +210,14 @@ try {
         const frame = canvas.getBoundingClientRect();
         const stage = canvas.parentElement.getBoundingClientRect();
         const style = getComputedStyle(canvas);
-        const poster = getComputedStyle(canvas.parentElement, '::before');
+        const poster = getComputedStyle(canvas.parentElement.querySelector('img'));
         return {
           fillsStage: Math.abs(frame.width - stage.width) <= 1 && Math.abs(frame.height - stage.height) <= 1
             && Math.abs(frame.top - stage.top) <= 1 && Math.abs(frame.left - stage.left) <= 1
-            && style.objectFit === 'cover' && poster.backgroundSize === 'cover',
+            && style.objectFit === 'cover' && poster.objectFit === 'cover',
           pixelSize: [canvas.width, canvas.height],
           offset: parseFloat(style.objectPosition),
-          posterOffset: parseFloat(poster.backgroundPositionX),
+          posterOffset: parseFloat(poster.objectPosition),
         };
       });
       await seekTo(0);
@@ -359,8 +399,14 @@ try {
 
   const slow = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const initialSheets = [];
+  let releaseHero;
   let releaseMetal;
+  const holdHero = new Promise((resolve) => { releaseHero = resolve; });
   const holdMetal = new Promise((resolve) => { releaseMetal = resolve; });
+  await slow.route('**/images/hero-sky-narrow.webp', async (route) => {
+    await holdHero;
+    await route.continue();
+  });
   await slow.route('**/images/scroll-film/*.webp', async (route) => {
     const file = new URL(route.request().url()).pathname.split('/').at(-1);
     initialSheets.push(file);
@@ -370,6 +416,9 @@ try {
   try {
     await slow.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await slow.locator('#proses[data-media="frames"]').waitFor();
+    await slow.locator('[data-home-loading]').waitFor();
+    if (initialSheets.length) throw new Error('Film frames started loading before the mobile hero');
+    releaseHero();
     await slow.waitForFunction(() => document.getElementById('home-hero-image').naturalWidth > 0);
     await slow.waitForTimeout(450);
     if (!initialSheets.includes(firstMetalSheet) || initialSheets.some((file) => !file.startsWith(metalSheetPrefix))
@@ -378,12 +427,13 @@ try {
     }
     await slow.locator('.hero-book').click({ trial: true });
     releaseMetal();
-    await slow.locator(`${metalFrames}[data-frame="0"]`).waitFor();
+    await slow.locator(`${metalFrames}[data-frame="0"]`).waitFor({ state: 'attached' });
     if (initialSheets.filter((file) => file === firstMetalSheet).length !== 1) {
       throw new Error('The first metal sheet should be requested once.');
     }
     console.log('Delayed mobile media: hero remains clickable while the opening HD frame loads once');
   } finally {
+    releaseHero();
     releaseMetal();
     await slow.close();
   }
