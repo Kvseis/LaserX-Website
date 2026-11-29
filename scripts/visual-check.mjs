@@ -232,9 +232,9 @@ async function verifyViewport(name, viewport) {
 
 async function verifyLanguages() {
   const variants = [
-    { locale: 'ru', name: 'Русский', services: 'Услуги лазерной очистки', technology: 'Лазерная технология' },
-    { locale: 'en', name: 'English', services: 'Laser cleaning services', technology: 'Laser Technology' },
-    { locale: 'tr', name: 'Türkçe', services: 'Lazer temizleme hizmetleri', technology: 'Lazer Teknolojisi' },
+    { locale: 'ru', name: 'Русский', services: 'Услуги лазерной очистки', technology: 'Лазерная технология', title: 'Технология лазерной очистки | LaserX Баку' },
+    { locale: 'en', name: 'English', services: 'Laser cleaning services', technology: 'Laser Technology', title: 'Laser Cleaning Technology | LaserX Baku' },
+    { locale: 'tr', name: 'Türkçe', services: 'Lazer temizleme hizmetleri', technology: 'Lazer Teknolojisi', title: 'Lazer Temizleme Teknolojisi | LaserX Bakü' },
   ];
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -243,7 +243,7 @@ async function verifyLanguages() {
     reducedMotion: 'reduce',
   });
   const switcher = page.locator('.language-switch');
-  for (const { locale, name, services, technology } of variants) {
+  for (const { locale, name, services, technology, title } of variants) {
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
     await switcher.locator('summary').tap();
     await switcher.getByRole('link', { name, exact: true }).tap();
@@ -258,10 +258,10 @@ async function verifyLanguages() {
     }
     await page.locator('.technology-preview-cta').tap();
     await page.waitForURL(`**/${locale}/technology`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(expectedTitle => document.title === expectedTitle, title);
     const heading = page.getByRole('heading', { level: 1, name: technology, exact: true });
     if ((await page.locator('html').getAttribute('lang')) !== locale
       || (await heading.count()) !== 1
-      || !(await page.title()).includes('LaserX')
       || (await heading.evaluate((element) => element.scrollWidth > element.clientWidth + 1))) {
       throw new Error(`${locale}: texnologiya səhifəsinin dil versiyası natamamdır`);
     }
