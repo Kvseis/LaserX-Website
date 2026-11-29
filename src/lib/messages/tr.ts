@@ -68,6 +68,7 @@ const tr: SiteCopy = {
     "notesPlaceholder": "Ne temizlenmeli? İşin yapılacağı yeri ve diğer ayrıntıları yazın.",
     "optional": "(isteğe bağlı)",
     "submit": "Talebi gönder",
+    "openWhatsApp": "WhatsApp’tan yazın",
     "notice": "Bilgileriniz WhatsApp’ta taslak mesaj olarak açılacak. Talep ve zaman, görüşmeden sonra onaylanır.",
     "messageTitle": "LaserX — lazer temizleme talebi"
   },

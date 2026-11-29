@@ -11,7 +11,7 @@
 .call:hover { text-decoration: underline; text-underline-offset: 6px; }
 .call svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .form { color-scheme: dark; min-width: 0; margin: 0; padding: 36px; border: 1px solid #3d444a; border-radius: 16px; color: #f1f4f6; background: #191e22; box-shadow: 0 20px 50px #0003; -webkit-font-smoothing: antialiased; }
-.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 26px 24px; }
+.fields { min-inline-size: 0; margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 26px 24px; }
 .fields label { min-width: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px; font-weight: 500; line-height: 1.4; }
 .label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-height: 22px; color: #e7ebee; }
 .optional { color: #a3adb5; font-size: 12px; font-weight: 400; }

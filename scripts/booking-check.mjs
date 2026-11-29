@@ -10,6 +10,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
     const form = page.locator('#sifaris form');
+    await form.locator('fieldset:not([disabled])').waitFor();
     if (await form.evaluate((element) => element.checkValidity())) throw new Error(`${name}: empty form accepted`);
     await form.locator('[name="name"]').focus();
     if (!await form.locator('[name="name"]').evaluate((element) => element.matches(':focus-visible'))) throw new Error(`${name}: keyboard focus missing`);
@@ -44,7 +45,20 @@ try {
     if (await page.locator('#sifaris input[type="date"]').count()) throw new Error(`${locale}: redundant date field remains`);
     await page.close();
   }
-  console.log(JSON.stringify({ ok: true, viewports: ['desktop', 'mobile'], languages: ['az', 'ru', 'en', 'tr'], externalNavigationBlocked: true }));
+  const noScript = await browser.newPage({ javaScriptEnabled: false });
+  for (const locale of ['az', 'ru', 'en', 'tr']) {
+    await noScript.goto(locale === 'az' ? baseUrl : `${baseUrl}/${locale}`);
+    const form = noScript.locator('#sifaris form');
+    if (await form.locator('input:enabled, select:enabled, textarea:enabled').count()) {
+      throw new Error(`${locale}: personal fields are editable before the form can handle submission`);
+    }
+    if (await form.getByRole('button').count()) throw new Error(`${locale}: native form submission is available`);
+    if (await form.getByRole('link').getAttribute('href') !== 'https://wa.me/994553900028') {
+      throw new Error(`${locale}: the direct WhatsApp fallback is missing`);
+    }
+  }
+  await noScript.close();
+  console.log(JSON.stringify({ ok: true, viewports: ['desktop', 'mobile'], languages: ['az', 'ru', 'en', 'tr'], noScriptFallback: true, externalNavigationBlocked: true }));
 } finally {
   await browser.close();
 }

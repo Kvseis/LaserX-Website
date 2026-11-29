@@ -68,6 +68,7 @@ const en: SiteCopy = {
     "notesPlaceholder": "What needs cleaning? Include the job location and any other details.",
     "optional": "(optional)",
     "submit": "Send request",
+    "openWhatsApp": "Chat on WhatsApp",
     "notice": "Your details will open as a draft WhatsApp message. The booking and timing are confirmed after we discuss your request.",
     "messageTitle": "LaserX — laser cleaning request"
   },

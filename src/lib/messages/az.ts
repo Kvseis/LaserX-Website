@@ -66,6 +66,7 @@ const az = {
     "notesPlaceholder": "Nə təmizlənməlidir? İşin yerini və əlavə detalları yazın.",
     "optional": "(istəyə bağlı)",
     "submit": "Sorğunu göndər",
+    "openWhatsApp": "WhatsApp-da yazın",
     "notice": "Məlumatlar WhatsApp-da hazır mesaj kimi açılacaq. Sifariş və vaxt əlaqədən sonra təsdiqlənir.",
     "messageTitle": "LaserX — lazer təmizləmə sorğusu"
   },
