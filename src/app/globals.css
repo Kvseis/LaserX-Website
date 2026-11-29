@@ -106,8 +106,7 @@ img { display: block; }
 .language-switch[open] summary { background-color: color-mix(in srgb, currentColor 9%, transparent); }
 .nav-call svg { width: 17px; height: 17px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .whatsapp-logo { display: block; flex: 0 0 auto; object-fit: cover; border-radius: 50%; }
-.nav-whatsapp .whatsapp-logo { width: 18px; height: 18px; filter: grayscale(1); }
-.nav-whatsapp:is(:hover, :focus-visible) .whatsapp-logo { filter: none; }
+.nav-whatsapp .whatsapp-logo { width: 18px; height: 18px; }
 .language-switch { position: relative; z-index: 11; }
 .language-switch summary {
   padding: 0 7px;
