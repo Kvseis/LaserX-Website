@@ -16,7 +16,7 @@ async function verify(name, viewport) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 1) throw new Error(`${name}: ${overflow}px üfüqi daşma var`);
   if ((await page.locator('.site-header').count()) !== 1) throw new Error(`${name}: navbar yoxdur`);
-  const navigationLabels = await page.locator('.site-header nav a').allTextContents();
+  const navigationLabels = await page.locator('.site-header nav a:not(.nav-book)').allTextContents();
   if (navigationLabels.join('|') !== 'Haqqımızda|Xidmətlər|Nəticələr|Texnologiya|Üstünlüklər') {
     throw new Error(`${name}: navbar ana səhifə ilə eyni deyil`);
   }

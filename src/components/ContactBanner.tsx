@@ -9,7 +9,7 @@ import styles from './ContactBanner.module.css';
 const manrope = Manrope({ preload: false, display: 'swap' });
 
 export default function ContactBanner({ copy }: { copy: SiteCopy }) {
-  return <section id="sifaris" className={`${styles.banner} ${manrope.className}`} aria-labelledby="booking-title">
+  return <section id="sifaris" className={`${styles.banner} ${manrope.className}`} aria-labelledby="booking-title" tabIndex={-1}>
     <div className={styles.media}><Image className={styles.image} src="/images/technology-cta.webp" fill sizes="(max-width: 900px) 100vw, 72vw" alt={copy.technology.contactAlt} /></div>
     <div className={styles.shade} />
     <div className={styles.layout}>

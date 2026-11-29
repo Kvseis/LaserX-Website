@@ -37,7 +37,7 @@ export default function TechnologyPage({ locale, copy }: { locale: Locale; copy:
   const { nav, home, technology } = copy;
 
   return <div className={styles.page}>
-    <SiteHeader locale={locale} page="technology" copy={nav} />
+    <SiteHeader locale={locale} page="technology" copy={nav} bookingLabel={copy.footer.booking} />
 
     <main className={styles.main}>
       <section className={`hero ${styles.hero} ${onest.className}`}>

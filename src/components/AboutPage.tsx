@@ -22,7 +22,7 @@ export default function AboutPage({ locale, copy }: { locale: Locale; copy: Site
 
   return (
     <div className={styles.page} id="top">
-      <SiteHeader locale={locale} page="about" copy={copy.nav} />
+      <SiteHeader locale={locale} page="about" copy={copy.nav} bookingLabel={copy.footer.booking} />
       <AboutReveal>
         <section className={`hero ${styles.hero} ${onest.className}`} aria-labelledby="about-title">
           <picture>

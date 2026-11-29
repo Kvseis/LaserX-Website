@@ -73,7 +73,7 @@ const en: SiteCopy = {
   },
   footer: {
     title: 'Give your surface a fresh start.',
-    booking: 'Book a service',
+    booking: 'Book a Service',
     description: 'Precision laser cleaning for metal, stone and wood. An approach tailored to every surface.',
     contact: 'Have a question? Get in touch.',
     developerCredit: 'Website by',

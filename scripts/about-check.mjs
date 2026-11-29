@@ -99,7 +99,7 @@ try {
         throw Error(`${locale}/${width}: About hero frame differs from Technology`);
       }
       if (await page.locator('main nav a').getAttribute('href') !== (prefix || '/')) throw Error('Breadcrumb home link loses locale');
-      const nav = await page.locator('#main-navigation a').evaluateAll((links) => links.map((link) => ({ text: link.textContent, href: link.getAttribute('href') })));
+      const nav = await page.locator('#main-navigation a:not(.nav-book)').evaluateAll((links) => links.map((link) => ({ text: link.textContent, href: link.getAttribute('href') })));
       if (nav.length !== 5 || nav[0].href !== `${prefix}/about`) throw Error('About navigation missing');
       const flagLinks = await page.locator('.language-switch li a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
       if (flagLinks.join(',') !== '/about,/ru/about,/en/about,/tr/about') throw Error('Language switch loses the About page');

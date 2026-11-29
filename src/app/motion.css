@@ -3,7 +3,7 @@
   --motion-fast: 180ms;
 }
 
-.site-header nav a::after {
+.site-header nav a:not(.nav-book)::after {
   right: 0;
   background: #ef5149;
   transform: scaleX(0);
@@ -11,7 +11,7 @@
   transition: transform var(--motion-fast) var(--motion-ease);
 }
 
-.site-header nav a:is(:hover, :focus-visible, [aria-current='page'])::after { transform: scaleX(1); }
+.site-header nav a:not(.nav-book):is(:hover, :focus-visible, [aria-current='page'])::after { transform: scaleX(1); }
 .site-header nav a[aria-current='page']::after { height: 2px; }
 
 .language-switch summary,

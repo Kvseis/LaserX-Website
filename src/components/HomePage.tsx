@@ -36,7 +36,7 @@ export default function HomePage({ locale, copy }: { locale: Locale; copy: SiteC
       telephone: phone.slice(4),
       areaServed: { '@type': 'City', name: 'Baku' },
     }) }} />
-    <SiteHeader locale={locale} page="home" copy={nav} />
+    <SiteHeader locale={locale} page="home" copy={nav} bookingLabel={copy.footer.booking} />
 
     <main id="top" className="home-main">
       <HomeOpening hero={

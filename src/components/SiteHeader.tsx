@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import BrandWordmark from './BrandWordmark';
 import Link from 'next/link';
 import { languageNames, locales, sitePath, type Locale, type SitePage } from '@/lib/locales';
@@ -13,12 +14,14 @@ export function PhoneIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.4 3.5 2.6 4.4-1.8 1.8c1.3 2.5 3.5 4.7 6 6l1.9-1.8 4.4 2.6-.5 3c-.2 1-1 1.7-2 1.7C9.6 20.7 3.3 14.4 2.8 6c-.1-1 .6-1.8 1.6-2l3-.5Z" /></svg>;
 }
 
-export default function SiteHeader({ locale, page, copy }: {
+export default function SiteHeader({ locale, page, copy, bookingLabel }: {
   locale: Locale;
   page: SitePage;
   copy: SiteCopy['nav'];
+  bookingLabel: SiteCopy['footer']['booking'];
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const navigationRef = useRef<HTMLElement>(null);
   const home = sitePath(locale);
   const sectionPrefix = page === 'home' ? '' : home;
   const links = [
@@ -61,6 +64,7 @@ export default function SiteHeader({ locale, page, copy }: {
     event.preventDefault();
     if (window.location.hash !== href) window.history.pushState(null, '', href);
     requestAnimationFrame(() => {
+      target.focus({ preventScroll: true });
       target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
     });
   }
@@ -73,12 +77,17 @@ export default function SiteHeader({ locale, page, copy }: {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
+  const bookingHref = '#sifaris';
+  const bookingLink = <a className="nav-book" href={bookingHref} onClick={(event) => navigateSection(event, bookingHref)}>
+    {bookingLabel}<ArrowUpRight className="button-arrow" size={16} strokeWidth={1.8} aria-hidden="true" />
+  </a>;
+
   return (
     <header className="site-header">
       <Link prefetch={false} className="wordmark nav-brand" href={home} aria-label={copy.home} onClick={navigateHome}>
         <BrandWordmark />
       </Link>
-      <nav id="main-navigation" className={menuOpen ? 'open' : ''} aria-label={copy.main}>
+      <nav ref={navigationRef} id="main-navigation" className={menuOpen ? 'open' : ''} aria-label={copy.main}>
         {links.map(([label, href]) => href.includes('#')
           ? <a key={href} href={href} onClick={(event) => navigateSection(event, href)}>{label}</a>
           : <Link
@@ -88,6 +97,7 @@ export default function SiteHeader({ locale, page, copy }: {
             aria-current={href === sitePath(locale, page) ? 'page' : undefined}
             onClick={() => setMenuOpen(false)}
           >{label}</Link>)}
+        {bookingLink}
       </nav>
       <div className="nav-actions">
         <div className="nav-contact" role="group" aria-label={copy.contact}>
@@ -128,6 +138,7 @@ export default function SiteHeader({ locale, page, copy }: {
             ))}
           </ul>
         </details>
+        {bookingLink}
       </div>
       <button
         type="button"
@@ -135,7 +146,12 @@ export default function SiteHeader({ locale, page, copy }: {
         aria-label={menuOpen ? copy.close : copy.open}
         aria-controls="main-navigation"
         aria-expanded={menuOpen}
-        onClick={() => setMenuOpen((open) => !open)}
+        onClick={(event) => {
+          setMenuOpen(!menuOpen);
+          if (!menuOpen && event.detail === 0) {
+            requestAnimationFrame(() => navigationRef.current?.querySelector('a')?.focus());
+          }
+        }}
       ><span /><span /></button>
     </header>
   );
