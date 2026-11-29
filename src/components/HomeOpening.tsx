@@ -38,6 +38,7 @@ export default function HomeOpening({ hero, children }: { hero: ReactNode; child
     let travel = 0;
     let displayedProgress: number | undefined;
     let previousFrameTime = 0;
+    let hasPainted = false;
 
     const update = (now: number) => {
       frame = 0;
@@ -57,6 +58,9 @@ export default function HomeOpening({ hero, children }: { hero: ReactNode; child
       if (progress !== target) scheduleUpdate();
       if (progress === displayedProgress) return;
       displayedProgress = progress;
+      // The CSS already represents the resting scene on first paint.
+      if (!hasPainted && progress === 0) return;
+      hasPainted = true;
 
       const copy = easeBetween(progress, .24, .57);
       const reveal = clampProgress((progress - .59) / .4);
@@ -93,7 +97,6 @@ export default function HomeOpening({ hero, children }: { hero: ReactNode; child
     resizeObserver.observe(track);
     resizeObserver.observe(stage);
     resizeObserver.observe(hero);
-    measure();
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
     window.addEventListener('resize', measure);
     window.addEventListener('hashchange', measure);
@@ -108,10 +111,10 @@ export default function HomeOpening({ hero, children }: { hero: ReactNode; child
   }, []);
 
   return <div ref={openingRef} className={`home-opening ${styles.opening}`} suppressHydrationWarning>
-    <script dangerouslySetInnerHTML={{ __html: initialFilmModeScript }} />
     <div className={styles.track}>
       <div ref={stageRef} className={styles.stage}>{hero}</div>
     </div>
+    <script dangerouslySetInnerHTML={{ __html: initialFilmModeScript }} />
     {children}
   </div>;
 }

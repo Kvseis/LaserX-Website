@@ -112,10 +112,16 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
       frame = 0;
       if (isStatic || !isNear) return;
 
+      // The mobile opening covers the film until scrolling starts. Deep links
+      // and short viewports can show the film directly.
+      const mobileOpening = narrowViewport.matches && heroScroll > 0;
+      if (mobileOpening && window.scrollY <= 0 && displayedProgress === undefined) return;
       const offset = -section.getBoundingClientRect().top;
       const approachingFilm = offset >= heroScroll * .25;
       if (!heroReady && !approachingFilm) return;
-      if (approachingFilm && !section.hasAttribute('data-metal-near')) section.setAttribute('data-metal-near', '');
+      if ((approachingFilm || mobileOpening) && !section.hasAttribute('data-metal-near')) {
+        section.setAttribute('data-metal-near', '');
+      }
       const scroll = travel > 0 ? (offset - heroScroll) / travel : 0;
       let filmProgress = scroll - metalScrollExtra;
       if (scroll <= dustStart + metalScrollExtra) {
@@ -183,7 +189,8 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
         wood.pause();
         metal.pause();
       }
-      measure();
+      // ResizeObserver measures the new geometry after the mode styles apply.
+      scheduleUpdate();
     };
 
     const observer = new IntersectionObserver(([entry]) => {

@@ -87,31 +87,39 @@ export default function ServicesShowcase({ copy, technologyPath, overview }: {
       if (!frame) frame = requestAnimationFrame(update);
     };
     const measure = () => {
+      const distance = rail.scrollWidth - rail.clientWidth;
+      section.style.height = `${stage.offsetHeight + Math.max(0, distance)}px`;
+      update();
+    };
+    const observer = new ResizeObserver(measure);
+    const syncMode = () => {
       const enabled = desktop.matches && !reducedMotion.matches;
       section.dataset.scroll = enabled ? 'page' : 'native';
       if (enabled) {
-        const distance = rail.scrollWidth - rail.clientWidth;
-        section.style.height = `${stage.offsetHeight + Math.max(0, distance)}px`;
-        update();
+        observer.observe(stage);
+        observer.observe(rail);
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', measure);
+        measure();
       } else {
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+        frame = 0;
+        window.removeEventListener('scroll', schedule);
+        window.removeEventListener('resize', measure);
         section.style.removeProperty('height');
       }
     };
-    const observer = new ResizeObserver(measure);
-    observer.observe(stage);
-    observer.observe(rail);
-    measure();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', measure);
-    desktop.addEventListener('change', measure);
-    reducedMotion.addEventListener('change', measure);
+    syncMode();
+    desktop.addEventListener('change', syncMode);
+    reducedMotion.addEventListener('change', syncMode);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', measure);
-      desktop.removeEventListener('change', measure);
-      reducedMotion.removeEventListener('change', measure);
+      desktop.removeEventListener('change', syncMode);
+      reducedMotion.removeEventListener('change', syncMode);
       delete section.dataset.scroll;
       section.style.removeProperty('height');
     };

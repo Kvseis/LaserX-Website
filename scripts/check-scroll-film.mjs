@@ -40,7 +40,10 @@ try {
       if (entry === 'film link') url.hash = 'proses';
       await cold.goto(url.href, { waitUntil: 'commit' });
       const film = cold.locator('#proses');
-      await cold.waitForFunction(() => getComputedStyle(document.querySelector('.site-header')).position === 'fixed');
+      await cold.waitForFunction(() => {
+        const header = document.querySelector('.site-header');
+        return header && getComputedStyle(header).position === 'fixed';
+      });
       const openingBounds = () => film.evaluate((section) => {
         const { top, height } = section.getBoundingClientRect();
         return { top: top + scrollY, height };
@@ -431,17 +434,23 @@ try {
     releaseHero();
     await slow.waitForFunction(() => document.getElementById('home-hero-image').naturalWidth > 0);
     await slow.waitForTimeout(450);
-    if (!initialSheets.includes(firstMetalSheet) || initialSheets.some((file) => !file.startsWith(metalSheetPrefix))
-      || await slow.locator('[data-home-loading]').isVisible()) {
-      throw new Error(`The homepage should preload only metal and stay usable while it loads: ${initialSheets.join(', ')}`);
+    if (initialSheets.length || await slow.locator('[data-home-loading]').isVisible()) {
+      throw new Error(`The hero should stay usable without loading hidden film frames: ${initialSheets.join(', ')}`);
     }
     await slow.locator('.hero-book').click({ trial: true });
+    const firstSheetRequest = slow.waitForRequest((request) => new URL(request.url()).pathname.endsWith(firstMetalSheet));
+    await slow.evaluate(() => window.scrollTo({ top: 120, behavior: 'instant' }));
+    await firstSheetRequest;
+    await slow.waitForFunction(() => document.querySelector('#proses img').naturalWidth > 0);
+    if (initialSheets.some((file) => !file.startsWith(metalSheetPrefix))) {
+      throw new Error(`Only metal frames should warm up during the opening: ${initialSheets.join(', ')}`);
+    }
     releaseMetal();
     await slow.locator(`${metalFrames}[data-frame="0"]`).waitFor({ state: 'attached' });
     if (initialSheets.filter((file) => file === firstMetalSheet).length !== 1) {
       throw new Error('The first metal sheet should be requested once.');
     }
-    console.log('Delayed mobile media: hero remains clickable while the opening HD frame loads once');
+    console.log('Delayed mobile media: the still image is ready while the first scroll loads the HD frame once');
   } finally {
     releaseHero();
     releaseMetal();

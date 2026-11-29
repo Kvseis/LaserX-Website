@@ -37,6 +37,7 @@ export default function SiteHeader({ locale, page, copy, bookingLabel }: {
     let cancelled = false;
     let frame = 0;
     const alignHash = () => {
+      if (!window.location.hash) return;
       void document.fonts.ready.then(() => {
         if (cancelled) return;
         cancelAnimationFrame(frame);
