@@ -11,6 +11,8 @@
   position: absolute;
   bottom: max(12px, env(safe-area-inset-bottom));
   inset-inline-end: 0;
+  /* Reserve the rendered badge width while Manrope loads. */
+  inline-size: 236px;
   padding: 6px 10px 6px 6px;
   border: 1px solid #ffffff38;
   border-radius: 11px;
