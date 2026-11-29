@@ -16,6 +16,8 @@ const metalFrames = '#proses > div > canvas:not([class*="dustCloud"])';
 const dustFrames = '#proses canvas[class*="dustCloud"]';
 const metalEnd = .396;
 const dustStart = .32;
+const metalSheetPrefix = 'metal-hd-v2-24-';
+const firstMetalSheet = `${metalSheetPrefix}0.webp`;
 await mkdir(artifactDir, { recursive: true });
 
 try {
@@ -40,7 +42,7 @@ try {
       };
     }, introTravel);
     const metalScreens = scrollScreens * (metalEnd + metalExtra) / (1 + metalExtra);
-    if (scrollScreens < (mobile ? 4.1 : 4.8) || metalScreens < (mobile ? 2.1 : 2.45)) {
+    if (scrollScreens < (mobile ? 4.1 : 4.8) || metalScreens < (mobile ? 2.9 : 3.4)) {
       throw new Error(`${name}: metal səhnəsi üçün sürüşdürmə məsafəsi qısadır`);
     }
     const scrollFraction = (progress) => (progress <= dustStart
@@ -272,6 +274,8 @@ try {
     if (mobile) {
       await waitForScene(metalFrames, 1, 0);
       await waitForFrame(woodFrames, 0, 0);
+    } else {
+      await waitForTime(metalSelector, 7.95, 8);
     }
     const stageTop = await page.locator('#proses > div').evaluate((stage) => stage.getBoundingClientRect().top);
     if (Math.abs(stageTop) > 2) throw new Error(`${name}: video paneli sürüşdürmədə sabit qalmır (${stageTop}px)`);
@@ -360,7 +364,7 @@ try {
   await slow.route('**/images/scroll-film/*.webp', async (route) => {
     const file = new URL(route.request().url()).pathname.split('/').at(-1);
     initialSheets.push(file);
-    if (file === 'metal-hd-24-0.webp') await holdMetal;
+    if (file === firstMetalSheet) await holdMetal;
     await route.continue();
   });
   try {
@@ -368,14 +372,14 @@ try {
     await slow.locator('#proses[data-media="frames"]').waitFor();
     await slow.waitForFunction(() => document.getElementById('home-hero-image').naturalWidth > 0);
     await slow.waitForTimeout(450);
-    if (!initialSheets.includes('metal-hd-24-0.webp') || initialSheets.some((file) => !file.startsWith('metal-hd-24-'))
+    if (!initialSheets.includes(firstMetalSheet) || initialSheets.some((file) => !file.startsWith(metalSheetPrefix))
       || await slow.locator('[data-home-loading]').isVisible()) {
       throw new Error(`The homepage should preload only metal and stay usable while it loads: ${initialSheets.join(', ')}`);
     }
     await slow.locator('.hero-book').click({ trial: true });
     releaseMetal();
     await slow.locator(`${metalFrames}[data-frame="0"]`).waitFor();
-    if (initialSheets.filter((file) => file === 'metal-hd-24-0.webp').length !== 1) {
+    if (initialSheets.filter((file) => file === firstMetalSheet).length !== 1) {
       throw new Error('The first metal sheet should be requested once.');
     }
     console.log('Delayed mobile media: hero remains clickable while the opening HD frame loads once');

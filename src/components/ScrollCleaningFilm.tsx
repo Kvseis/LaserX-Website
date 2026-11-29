@@ -12,7 +12,7 @@ const dustStart = 0.32;
 const dustEnd = 0.60;
 const woodPreloadStart = 0.14;
 const dustPreloadStart = 0.22;
-const metalScrollExtra = 0.24;
+const metalScrollExtra = 0.48;
 const scrollResponseMs = 52;
 const metalFraming = [[0, .85], [96, .71], [156, .58], [191, .63]] as const;
 
