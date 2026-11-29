@@ -83,14 +83,16 @@ try {
         scrollLength: parseFloat(getComputedStyle(section).getPropertyValue('--film-scroll-length')),
       };
     }, introTravel);
-    const metalScreens = scrollScreens * (metalEnd + metalExtra) / scrollLength;
+    const metalScrollDistance = metalEnd + metalExtra;
+    const metalScreens = scrollScreens * metalScrollDistance / scrollLength;
     if (scrollScreens < (mobile ? 4.1 : 4.8) || metalScreens < (mobile ? 2.9 : 3.4)) {
       throw new Error(`${name}: metal səhnəsi üçün sürüşdürmə məsafəsi qısadır`);
     }
-    const woodScrollScale = (scrollLength - woodStart - metalExtra) / (1 - woodStart);
-    if (woodScrollScale < 1.15 || woodScrollScale > 1.25) {
-      throw new Error(`${name}: the wood scene should have about 20% more scroll distance`);
+    const woodScrollDistance = scrollLength - woodStart - metalExtra;
+    if (Math.abs(woodScrollDistance - metalScrollDistance) > .001) {
+      throw new Error(`${name}: the metal and wood scenes should take the same scroll distance`);
     }
+    const woodScrollScale = woodScrollDistance / (1 - woodStart);
     const scrollFraction = (progress) => {
       if (progress <= dustStart) return progress * (dustStart + metalExtra) / dustStart / scrollLength;
       if (progress <= woodStart) return (progress + metalExtra) / scrollLength;
@@ -401,7 +403,7 @@ try {
       await waitForFrame(woodFrames, 15, 116);
       await touch.detach();
     }
-    console.log(`${name}: ${scrollScreens.toFixed(2)} screens of scroll, including ${metalScreens.toFixed(2)} for metal; dust covers and clears in both directions`);
+    console.log(`${name}: ${scrollScreens.toFixed(2)} screens of scroll, with ${metalScreens.toFixed(2)} each for metal and wood; dust covers and clears in both directions`);
     await page.close();
   }
 

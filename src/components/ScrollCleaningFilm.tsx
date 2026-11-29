@@ -14,9 +14,9 @@ const dustEnd = 0.60;
 const woodPreloadStart = 0.14;
 const dustPreloadStart = 0.22;
 const metalScrollExtra = 0.48;
-const woodScrollScale = 1.2;
-const woodScrollExtra = (1 - woodStart) * (woodScrollScale - 1);
-const filmScrollLength = 1 + metalScrollExtra + woodScrollExtra;
+const metalScrollDistance = metalEnd + metalScrollExtra;
+const woodScrollScale = metalScrollDistance / (1 - woodStart);
+const filmScrollLength = woodStart + metalScrollExtra + metalScrollDistance;
 const scrollResponseMs = 52;
 const metalFraming = [[0, .85], [96, .71], [156, .58], [191, .63]] as const;
 
