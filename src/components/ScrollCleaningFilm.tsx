@@ -14,6 +14,9 @@ const dustEnd = 0.60;
 const woodPreloadStart = 0.14;
 const dustPreloadStart = 0.22;
 const metalScrollExtra = 0.48;
+const woodScrollScale = 1.2;
+const woodScrollExtra = (1 - woodStart) * (woodScrollScale - 1);
+const filmScrollLength = 1 + metalScrollExtra + woodScrollExtra;
 const scrollResponseMs = 52;
 const metalFraming = [[0, .85], [96, .71], [156, .58], [191, .63]] as const;
 
@@ -101,7 +104,7 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
 
     const measure = () => {
       heroScroll = Number.parseFloat(getComputedStyle(section).getPropertyValue('--hero-scroll')) || 0;
-      travel = (section.offsetHeight - stage.offsetHeight - heroScroll) / (1 + metalScrollExtra);
+      travel = (section.offsetHeight - stage.offsetHeight - heroScroll) / filmScrollLength;
       scheduleUpdate();
     };
 
@@ -114,10 +117,13 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
       if (!heroReady && !approachingFilm) return;
       if (approachingFilm && !section.hasAttribute('data-metal-near')) section.setAttribute('data-metal-near', '');
       const scroll = travel > 0 ? (offset - heroScroll) / travel : 0;
-      // Give metal more scroll distance while preserving the timing of the wood and dust scenes.
-      const target = clampProgress(scroll <= dustStart + metalScrollExtra
-        ? scroll * dustStart / (dustStart + metalScrollExtra)
-        : scroll - metalScrollExtra);
+      let filmProgress = scroll - metalScrollExtra;
+      if (scroll <= dustStart + metalScrollExtra) {
+        filmProgress = scroll * dustStart / (dustStart + metalScrollExtra);
+      } else if (filmProgress > woodStart) {
+        filmProgress = woodStart + (filmProgress - woodStart) / woodScrollScale;
+      }
+      const target = clampProgress(filmProgress);
       const previous = displayedProgress ?? target;
       const elapsed = Math.min(now - previousFrameTime, 32);
       const gap = target - previous;
@@ -228,7 +234,7 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
   }, [heroImageId]);
 
   return <section ref={sectionRef} id="proses" className={styles.section}
-    style={{ '--metal-scroll-extra': metalScrollExtra } as CSSProperties}
+    style={{ '--film-scroll-length': filmScrollLength } as CSSProperties}
     aria-labelledby="cleaning-film-title" aria-describedby="cleaning-film-disclosure">
     <div ref={stageRef} className={styles.stage}>
       <Image src="/images/laserx-scroll-poster.webp" className={styles.poster} width={1280} height={720}

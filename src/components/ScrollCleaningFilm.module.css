@@ -99,7 +99,7 @@
 
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .section:not([data-static='true'], :global([data-initial-film-mode='static']) > *) {
-    height: calc(var(--stage-height) + var(--scroll-travel) * (1 + var(--metal-scroll-extra)) + var(--hero-scroll, 0px));
+    height: calc(var(--stage-height) + var(--scroll-travel) * var(--film-scroll-length) + var(--hero-scroll, 0px));
   }
   .section:not([data-static='true'], :global([data-initial-film-mode='static']) > *) .stage { position: sticky; top: 0; isolation: isolate; }
   .section[data-static='false'][data-media='video'] video,

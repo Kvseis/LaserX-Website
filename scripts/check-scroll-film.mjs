@@ -16,6 +16,8 @@ const metalFrames = '#proses > div > canvas:not([class*="dustCloud"])';
 const dustFrames = '#proses canvas[class*="dustCloud"]';
 const metalEnd = .396;
 const dustStart = .32;
+const woodStart = .55;
+const metalExtra = .48;
 const metalSheetPrefix = 'metal-hd-v2-24-';
 const firstMetalSheet = `${metalSheetPrefix}0.webp`;
 await mkdir(artifactDir, { recursive: true });
@@ -74,20 +76,26 @@ try {
     if (!(introTravel > viewport.height * .9 && introTravel < viewport.height)) {
       throw new Error(`${name}: the opening transition should span nearly one viewport`);
     }
-    const { scrollScreens, metalExtra } = await film.evaluate((section, intro) => {
+    const { scrollScreens, scrollLength } = await film.evaluate((section, intro) => {
       const height = section.firstElementChild.offsetHeight;
       return {
         scrollScreens: (section.offsetHeight - height - intro) / height,
-        metalExtra: parseFloat(getComputedStyle(section).getPropertyValue('--metal-scroll-extra')),
+        scrollLength: parseFloat(getComputedStyle(section).getPropertyValue('--film-scroll-length')),
       };
     }, introTravel);
-    const metalScreens = scrollScreens * (metalEnd + metalExtra) / (1 + metalExtra);
+    const metalScreens = scrollScreens * (metalEnd + metalExtra) / scrollLength;
     if (scrollScreens < (mobile ? 4.1 : 4.8) || metalScreens < (mobile ? 2.9 : 3.4)) {
       throw new Error(`${name}: metal səhnəsi üçün sürüşdürmə məsafəsi qısadır`);
     }
-    const scrollFraction = (progress) => (progress <= dustStart
-      ? progress * (dustStart + metalExtra) / dustStart
-      : progress + metalExtra) / (1 + metalExtra);
+    const woodScrollScale = (scrollLength - woodStart - metalExtra) / (1 - woodStart);
+    if (woodScrollScale < 1.15 || woodScrollScale > 1.25) {
+      throw new Error(`${name}: the wood scene should have about 20% more scroll distance`);
+    }
+    const scrollFraction = (progress) => {
+      if (progress <= dustStart) return progress * (dustStart + metalExtra) / dustStart / scrollLength;
+      if (progress <= woodStart) return (progress + metalExtra) / scrollLength;
+      return (woodStart + metalExtra + (progress - woodStart) * woodScrollScale) / scrollLength;
+    };
     const seekTo = async (progress) => {
       await page.evaluate((fraction) => {
         const section = document.getElementById('proses');
