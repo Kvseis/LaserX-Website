@@ -164,12 +164,12 @@ export default function ServicesShowcase({ copy, technologyPath, overview }: {
           )}
         </div>
         <div className={styles.grid} ref={railRef} onScroll={updateProgress} id="services-rail">
-          <div className={styles.brandCard}>
+          <div className={styles.brandCard} data-motion-reveal>
             <Image unoptimized src="/images/laserx-mark-128.webp" width={54} height={54} alt="LaserX" />
             <div className={styles.brandMessage}><p>{copy.statement}</p></div>
           </div>
           {copy.items.map(([title, description], index) => (
-            <article className={styles.service} key={title}>
+            <article className={styles.service} key={title} data-motion-reveal>
               <div className={styles.media}><Image src={serviceImages[index]} alt="" fill sizes="(max-width: 760px) 76vw, 310px" /></div>
               <div className={styles.cardTop}>
                   <div className={styles.icon} aria-hidden="true"><svg viewBox="0 0 48 48">{serviceIcons[index].icon}</svg></div>

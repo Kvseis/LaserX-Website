@@ -68,7 +68,7 @@ export default function TechnologyPage({ locale, copy }: { locale: Locale; copy:
       </section>
 
       <div className={styles.benefits}>
-        {technology.benefits.map(([title, text], index) => <article key={title}>
+        {technology.benefits.map(([title, text], index) => <article key={title} data-motion-reveal>
           <span className={styles.benefitIcon}><BenefitIcon index={index} /></span>
           <h2>{title}</h2><p>{text}</p>
         </article>)}

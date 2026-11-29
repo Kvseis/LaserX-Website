@@ -3,6 +3,7 @@ import FaqSection from './FaqSection';
 import ContactBanner from './ContactBanner';
 import ButtonArrow from './ButtonArrow';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Onest } from 'next/font/google';
 import { sitePath, type Locale } from '@/lib/locales';
 import type { SiteCopy } from '@/lib/messages/az';
@@ -110,7 +111,7 @@ export default function HomePage({ locale, copy }: { locale: Locale; copy: SiteC
 
       <section className="technology-preview" id="texnologiya">
         <div className="technology-preview-inner">
-          <div className="technology-preview-media">
+          <div className="technology-preview-media" data-motion-reveal="media">
             <Image src="/images/technology-hero.webp" width={1920} height={1080} sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 1565px) 92vw, 1440px" alt={home.technologyAlt} />
           </div>
           <div className="technology-preview-copy">
@@ -119,7 +120,7 @@ export default function HomePage({ locale, copy }: { locale: Locale; copy: SiteC
             <ul>
               {home.technologyPoints.map((point) => <li key={point}><span aria-hidden="true">✓</span>{point}</li>)}
             </ul>
-            <a className="technology-preview-cta" href={technologyPath}><span>{home.technologyLink}</span><ButtonArrow /></a>
+            <Link className="technology-preview-cta" href={technologyPath}><span>{home.technologyLink}</span><ButtonArrow /></Link>
           </div>
         </div>
       </section>

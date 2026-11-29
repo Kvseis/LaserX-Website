@@ -14,7 +14,7 @@ export default function FaqSection({ copy }: { copy: SiteCopy['faq'] }) {
         <p>{copy.intro}</p>
       </header>
       <div className={styles.questions}>
-        {copy.items.map(([question, answer]) => <details className={styles.item} key={question}>
+        {copy.items.map(([question, answer]) => <details className={styles.item} key={question} data-motion-reveal>
           <summary>
             <span className={styles.chevron} aria-hidden="true" />
             {question}

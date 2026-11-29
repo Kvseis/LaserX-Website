@@ -1,6 +1,7 @@
 :root {
   --motion-ease: cubic-bezier(.2, .75, .25, 1);
   --motion-fast: 180ms;
+  --motion-medium: 320ms;
 }
 
 .site-header nav a:not(.nav-book)::after {
@@ -26,24 +27,51 @@
   transition: background-color var(--motion-fast) ease;
 }
 
+.result-card:focus-within { border-color: #ef5149; }
+.result-card-copy { position: relative; }
+.result-card-copy::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--red);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.result-card:focus-within .result-card-copy::after { transform: scaleX(1); }
+
 @media (hover: hover) and (pointer: fine) {
   .comparison-row:hover .comparison-criterion { background-color: #e0d9d1; }
   .comparison-row:hover .laser-value { background-color: #2b2d2d; }
   .comparison-row:hover .traditional-value { background-color: #ece8e1; }
+  .result-card:hover .result-card-copy::after { transform: scaleX(1); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 
+  .site-header { view-transition-name: site-header; }
+
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(site-header) { z-index: 1; animation: none; }
+  ::view-transition-old(site-header) { display: none; }
+  ::view-transition-new(site-header) { animation: none; }
+
   ::view-transition-old(root) {
-    animation: motion-route-out 160ms ease both;
+    animation: motion-route-out 180ms ease both;
     mix-blend-mode: normal;
   }
 
   ::view-transition-new(root) {
-    animation: motion-route-in 300ms var(--motion-ease) both;
+    animation: motion-route-in var(--motion-medium) var(--motion-ease) both;
     mix-blend-mode: normal;
   }
+
+  [data-motion-route] {
+    animation: motion-page-in 360ms var(--motion-ease) backwards;
+  }
+
+  [data-motion-route]:focus-within { opacity: 1 !important; }
 
   .hero-copy h1 > :is(span, em),
   .hero-details > p,
@@ -60,35 +88,63 @@
   .hero-actions { animation-delay: 185ms; }
   .hero-actions:focus-within { animation: none; }
 
+  .hero:not(.home-main .hero) .hero-sky,
   .about-motion section:has(h1) img,
   [data-motion-hero-image] {
     animation: motion-image-in 1050ms var(--motion-ease) backwards;
   }
 
-  [data-motion-visible]:not(:focus-within) {
-    animation: motion-reveal 560ms var(--motion-ease) var(--motion-delay, 0ms) backwards;
+  [data-motion-visible] {
+    animation: motion-reveal 620ms var(--motion-ease) var(--motion-delay, 0ms) backwards;
   }
+
+  [data-motion-visible]:focus-within { opacity: 1 !important; translate: none !important; }
 
   [data-motion-visible]:nth-child(4n + 2) { --motion-delay: 40ms; }
   [data-motion-visible]:nth-child(4n + 3) { --motion-delay: 80ms; }
   [data-motion-visible]:nth-child(4n) { --motion-delay: 120ms; }
+  [data-motion-visible][data-motion-reveal='media'] img {
+    animation: motion-image-in 920ms var(--motion-ease) backwards;
+  }
 
   .language-switch .language-chevron { transition: transform 220ms var(--motion-ease); }
   .language-switch[open] ul { animation: motion-menu-in 200ms var(--motion-ease) backwards; }
   .menu-button span { transition: transform 220ms var(--motion-ease); }
 
+  .result-card-copy::after { transition: transform var(--motion-medium) var(--motion-ease); }
+  .technology-preview-media img { transition: transform 700ms var(--motion-ease); }
+  .technology-preview-inner:has(.technology-preview-cta:focus-visible) img { transform: scale(1.035); }
+
   .button-arrow,
   .nav-brand img,
+  .nav-contact :is(svg, img),
   .result-handle svg { transition: transform var(--motion-fast) var(--motion-ease), color var(--motion-fast) ease; }
 
   :is(a, button):focus-visible .button-arrow { transform: translateX(3px); }
+  .nav-call:focus-visible svg { transform: rotate(-12deg) scale(1.12); }
+  .nav-whatsapp:focus-visible img { transform: scale(1.12); }
   :is(.hero-actions a, .technology-preview-cta):active { transform: translateY(1px) scale(.985); }
   .result-handle button:active svg { transform: scale(.86); }
 
   @media (hover: hover) and (pointer: fine) {
     :is(a, button):hover .button-arrow { transform: translateX(3px); }
     .nav-brand:hover img { transform: scale(1.05); }
+    .nav-call:hover svg { transform: rotate(-12deg) scale(1.12); }
+    .nav-whatsapp:hover img { transform: scale(1.12); }
     .result-handle button:hover:not(:active) svg { transform: scale(1.15); }
+    .technology-preview-inner:hover .technology-preview-media img { transform: scale(1.035); }
+  }
+
+  @media (max-width: 1100px) {
+    .site-header nav.open a {
+      animation: motion-menu-in 300ms var(--motion-ease) var(--menu-delay, 0ms) backwards;
+    }
+    .site-header nav.open a:focus-visible { opacity: 1 !important; translate: none !important; }
+    .site-header nav a:nth-child(2) { --menu-delay: 22ms; }
+    .site-header nav a:nth-child(3) { --menu-delay: 44ms; }
+    .site-header nav a:nth-child(4) { --menu-delay: 66ms; }
+    .site-header nav a:nth-child(5) { --menu-delay: 88ms; }
+    .site-header nav a:nth-child(6) { --menu-delay: 110ms; }
   }
 
   @supports (animation-timeline: scroll(root block)) {
@@ -119,8 +175,7 @@
 }
 
 @keyframes motion-reveal {
-  from { opacity: .48; translate: 0 16px; }
-  to { opacity: 1; translate: 0 0; }
+  from { opacity: .34; translate: 0 22px; }
 }
 
 @keyframes motion-menu-in {
@@ -128,8 +183,9 @@
   to { opacity: 1; translate: 0 0; }
 }
 
-@keyframes motion-route-out { to { opacity: 0; } }
-@keyframes motion-route-in { from { opacity: 0; } }
+@keyframes motion-page-in { from { opacity: .76; } }
+@keyframes motion-route-out { to { opacity: 0; translate: 0 -5px; } }
+@keyframes motion-route-in { from { opacity: 0; translate: 0 9px; } }
 
 @keyframes motion-scroll-progress {
   from { transform: scaleX(0); }

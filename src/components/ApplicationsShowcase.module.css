@@ -59,12 +59,6 @@
   transition: transform 280ms ease, border-color 280ms ease, background 280ms ease;
 }
 
-.applicationGrid article:hover {
-  background: #181a1a;
-  border-color: var(--tech-red);
-  transform: translateY(-4px);
-}
-
 .applicationGrid article > span {
   width: 72px;
   height: 72px;
@@ -86,7 +80,12 @@
   stroke-linejoin: round;
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (pointer: fine) {
+  .applicationGrid article:hover {
+    background: #181a1a;
+    border-color: var(--tech-red);
+  }
+
   .applicationGrid article > span {
     transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease;
   }
@@ -94,6 +93,12 @@
   .applicationGrid article:hover > span {
     color: #fff;
     background-color: #852f2a;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .applicationGrid article:hover { transform: translateY(-4px); }
+    .applicationGrid svg { transition: transform var(--motion-medium) var(--motion-ease); }
+    .applicationGrid article:hover svg { transform: scale(1.1); }
   }
 }
 
