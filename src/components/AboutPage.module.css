@@ -14,13 +14,6 @@
   color: var(--about-ink);
 }
 .page :global(.nav-brand), .page :global(.site-header nav) { color: var(--about-ink); }
-.page :global(.nav-call), .page :global(.language-switch summary) {
-  color: var(--about-ink);
-  background: transparent;
-  border-color: #20222036;
-  border-radius: 99px;
-}
-.page :global(.nav-whatsapp) { border-radius: 99px; }
 .page :global(.language-switch ul) { color: #fff; }
 .page :global(.menu-button span) { background: var(--about-ink); }
 .page :global(.about-motion) { display: flow-root; }

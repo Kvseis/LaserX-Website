@@ -101,11 +101,11 @@ export default function SiteHeader({ locale, page, copy, bookingLabel }: {
       </nav>
       <div className="nav-actions">
         <div className="nav-contact" role="group" aria-label={copy.contact}>
-          <a className="nav-call" href={phone} aria-label={copy.callNumber}>
-            <PhoneIcon /><span className="nav-action-label">{copy.call}</span>
+          <a className="nav-call" href={phone} aria-label={copy.callNumber} title={copy.call}>
+            <PhoneIcon />
           </a>
-          <a className="nav-whatsapp" href={whatsapp} aria-label={copy.whatsapp}>
-            <WhatsAppLogo /><span className="nav-action-label">WhatsApp</span>
+          <a className="nav-whatsapp" href={whatsapp} aria-label={copy.whatsapp} title="WhatsApp">
+            <WhatsAppLogo />
           </a>
         </div>
         <details

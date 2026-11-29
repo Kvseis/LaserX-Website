@@ -74,46 +74,47 @@ img { display: block; }
 .nav-actions, .nav-contact {
   display: flex;
   align-items: center;
-  gap: 7px;
 }
-.nav-actions { justify-self: end; }
+.nav-actions { justify-self: end; gap: 14px; }
+.nav-contact {
+  position: relative;
+  padding-inline-end: 10px;
+}
+.nav-contact::after {
+  position: absolute;
+  inset-inline-end: 0;
+  width: 1px;
+  height: 18px;
+  background: currentColor;
+  opacity: .18;
+  content: '';
+}
+.nav-call, .nav-whatsapp, .language-switch summary {
+  min-height: 40px;
+  border-radius: 8px;
+  transition: background-color var(--motion-fast) ease;
+}
 .nav-call, .nav-whatsapp {
-  min-height: 38px;
-  padding: 0 11px;
+  width: 38px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  color: #fff;
-  border: 1px solid rgba(255,255,255,.25);
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 620;
-  letter-spacing: -.01em;
-  white-space: nowrap;
-  transition: transform 220ms ease, background 220ms ease, border-color 220ms ease;
 }
-.nav-call { background: rgba(255,255,255,.09); }
-.nav-whatsapp { background: #10753a; border-color: #10753a; }
-.nav-call:hover, .nav-whatsapp:hover { color: #fff; transform: translateY(-2px); }
-.nav-call:hover { background: rgba(255,255,255,.17); border-color: rgba(255,255,255,.42); }
-.nav-whatsapp:hover { background: #0d6732; border-color: #0d6732; }
-.nav-call:active, .nav-whatsapp:active { transform: translateY(1px); }
-.nav-call svg { width: 15px; height: 15px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav-call:is(:hover, :focus-visible),
+.nav-whatsapp:is(:hover, :focus-visible),
+.language-switch summary:is(:hover, :focus-visible),
+.language-switch[open] summary { background-color: color-mix(in srgb, currentColor 9%, transparent); }
+.nav-call svg { width: 17px; height: 17px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .whatsapp-logo { display: block; flex: 0 0 auto; object-fit: cover; border-radius: 50%; }
-.nav-whatsapp .whatsapp-logo { width: 17px; height: 17px; }
+.nav-whatsapp .whatsapp-logo { width: 18px; height: 18px; filter: grayscale(1); }
+.nav-whatsapp:is(:hover, :focus-visible) .whatsapp-logo { filter: none; }
 .language-switch { position: relative; z-index: 11; }
 .language-switch summary {
-  min-height: 38px;
-  padding: 0 9px;
+  padding: 0 7px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  color: #fff;
-  background: #181919;
-  border: 1px solid #505151;
-  border-radius: 10px;
   list-style: none;
   font-size: 12px;
   font-weight: 650;
@@ -358,12 +359,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   .site-header nav.open { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto; transition-property: opacity, transform; }
   .nav-actions .nav-book { display: none; }
   .site-header nav .nav-book { display: inline-flex; align-self: flex-start; min-height: 44px; }
-  .nav-actions, .nav-contact { gap: 5px; }
-  .language-switch summary { min-height: 36px; padding-inline: 8px; }
-  .nav-call, .nav-whatsapp { width: 32px; min-height: 32px; padding: 0; border-radius: 9px; }
-  .nav-action-label { display: none; }
-  .nav-call svg { width: 15px; height: 15px; }
-  .nav-whatsapp .whatsapp-logo { width: 17px; height: 17px; }
+  .nav-actions { gap: 6px; }
+  .nav-contact { padding-inline-end: 6px; }
+  .nav-call, .nav-whatsapp { width: 34px; }
   .menu-button { position: relative; z-index: 11; width: 32px; height: 32px; padding: 7px 3px; display: flex; flex-direction: column; justify-content: center; gap: 6px; background: transparent; border: 0; cursor: pointer; touch-action: manipulation; }
   .menu-button span { width: 100%; height: 1px; background: #fff; }
 }
