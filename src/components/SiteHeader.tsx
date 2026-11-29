@@ -77,7 +77,7 @@ export default function SiteHeader({ locale, page, copy, bookingLabel }: {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  const bookingHref = '#sifaris';
+  const bookingHref = page === 'privacy' ? `${home}#sifaris` : '#sifaris';
   const bookingLink = <a className="nav-book" href={bookingHref} onClick={(event) => navigateSection(event, bookingHref)}>
     {bookingLabel}<ArrowUpRight className="button-arrow" size={16} strokeWidth={1.8} aria-hidden="true" />
   </a>;

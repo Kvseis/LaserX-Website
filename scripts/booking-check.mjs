@@ -47,14 +47,20 @@ try {
   }
   const noScript = await browser.newPage({ javaScriptEnabled: false });
   for (const locale of ['az', 'ru', 'en', 'tr']) {
-    await noScript.goto(locale === 'az' ? baseUrl : `${baseUrl}/${locale}`);
+    const prefix = locale === 'az' ? '' : `/${locale}`;
+    await noScript.goto(`${baseUrl}${prefix || '/'}`);
     const form = noScript.locator('#sifaris form');
     if (await form.locator('input:enabled, select:enabled, textarea:enabled').count()) {
       throw new Error(`${locale}: personal fields are editable before the form can handle submission`);
     }
     if (await form.getByRole('button').count()) throw new Error(`${locale}: native form submission is available`);
-    if (await form.getByRole('link').getAttribute('href') !== 'https://wa.me/994553900028') {
+    if (await form.locator('a[href="https://wa.me/994553900028"]').count() !== 1) {
       throw new Error(`${locale}: the direct WhatsApp fallback is missing`);
+    }
+    const privacyPath = `${prefix}/privacy`;
+    if (await form.locator(`a[href="${privacyPath}"]`).count() !== 1
+      || await noScript.locator(`footer a[href="${privacyPath}"]`).count() !== 1) {
+      throw new Error(`${locale}: the privacy policy links are missing`);
     }
   }
   await noScript.close();

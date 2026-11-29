@@ -81,7 +81,32 @@ const tr: SiteCopy = {
   },
   city: 'Bakü',
   location: 'Bakü, Azerbaycan',
+  privacy: {
+    title: 'Gizlilik politikası',
+    request: {
+      title: 'Talep formu',
+      text: 'Form, adınızı ve yüzey türünü sorar. Yaklaşık ölçü ve proje notları isteğe bağlıdır. Gönderdiğiniz bilgileri talebinize yanıt vermek, işi değerlendirmek, fiyatı ve zamanı görüşmek için kullanırız.',
+    },
+    whatsapp: {
+      title: 'WhatsApp üzerinden iletişim',
+      text: 'Formu gönderdiğinizde bilgiler WhatsApp’a aktarılır ve mesaj taslağı olarak açılır. Mesajı WhatsApp’ta gönderdiğinizde LaserX’e ulaşır. Form, girdiğiniz bilgileri bu sitede saklamaz. WhatsApp kullanımınız için WhatsApp’ın gizlilik politikası geçerlidir.',
+      policyLabel: 'WhatsApp’ın gizlilik politikası',
+    },
+    hosting: {
+      title: 'Site barındırma ve çerezler',
+      text: 'Bu site Vercel’de barındırılır. Vercel, siteyi sunmak ve korumak için IP adresi gibi teknik istek verilerini işleyebilir. LaserX sitesi reklam veya ziyaretçi analitiği için çerez kullanmaz.',
+      policyLabel: 'Vercel’in gizlilik bildirimi',
+    },
+    contact: {
+      title: 'Bilgilerinizle ilgili talepler',
+      text: 'Bilgileriniz hakkında sorunuz varsa veya bilgilerinize erişim, düzeltme ya da silme talebinde bulunmak istiyorsanız aşağıdaki kanallardan LaserX’e ulaşın.',
+    },
+  },
   meta: {
+    privacy: {
+      title: 'Gizlilik politikası | LaserX',
+      description: 'LaserX talep formundaki bilgilerin WhatsApp’a nasıl aktarıldığını ve gizlilik konusunda bize nasıl ulaşabileceğinizi öğrenin.',
+    },
     about: {
       title: 'Hakkımızda | LaserX Bakü',
       description: 'LaserX, Bakü’de metal, taş ve ahşap için lazer temizleme hizmeti sunar. Yaklaşımımızı ve çalışma ilkelerimizi tanıyın.',

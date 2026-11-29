@@ -81,7 +81,32 @@ const en: SiteCopy = {
   },
   city: 'Baku',
   location: 'Baku, Azerbaijan',
+  privacy: {
+    title: 'Privacy policy',
+    request: {
+      title: 'Booking form',
+      text: 'The form asks for your name and the type of surface. The approximate size and project notes are optional. We use the information you send to respond to your request, assess the job and discuss pricing and timing.',
+    },
+    whatsapp: {
+      title: 'Contacting us through WhatsApp',
+      text: 'When you submit the form, the details are passed to WhatsApp and open as a message draft. LaserX receives the message once you send it in WhatsApp. The form does not store your details on this website. WhatsApp’s privacy policy applies to your use of its service.',
+      policyLabel: 'WhatsApp’s privacy policy',
+    },
+    hosting: {
+      title: 'Website hosting and cookies',
+      text: 'This website is hosted on Vercel. Vercel may process technical request data, such as IP addresses, to deliver and protect the site. The LaserX website does not use cookies for advertising or visitor analytics.',
+      policyLabel: 'Vercel’s privacy notice',
+    },
+    contact: {
+      title: 'Requests about your information',
+      text: 'If you have questions about your information or want to request access, a correction or deletion, contact LaserX through either channel below.',
+    },
+  },
   meta: {
+    privacy: {
+      title: 'Privacy policy | LaserX',
+      description: 'Learn how the LaserX booking form passes information to WhatsApp and how to contact us about your privacy.',
+    },
     about: {
       title: 'About us | LaserX Baku',
       description: 'LaserX provides laser cleaning for metal, stone and wood in Baku. Learn about our approach, process and services.',

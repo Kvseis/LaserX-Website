@@ -112,7 +112,7 @@ export default function HomePage({ locale, copy }: { locale: Locale; copy: SiteC
       </div></section>
 
       <FaqSection copy={copy.faq} />
-      <ContactBanner copy={copy} />
+      <ContactBanner copy={copy} locale={locale} />
 
       <section className="technology-preview" id="texnologiya">
         <div className="technology-preview-inner">

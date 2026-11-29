@@ -27,6 +27,7 @@
 .submit:hover { background: #fff; transform: translateY(-2px); }
 .submit:active { transform: translateY(0); }
 .notice { margin: 18px 0 0; padding-top: 18px; border-top: 1px solid #3d444a; color: #adb6bd; font-size: 13px; font-weight: 400; line-height: 1.7; }
+.notice a { color: #e7ebee; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 900px) {
   .media { inset: 0 0 auto; height: 480px; }
   .shade { background: linear-gradient(180deg, rgba(5,7,8,.32), rgba(5,7,8,.35) 260px, #151719 480px); }

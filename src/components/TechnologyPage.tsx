@@ -88,7 +88,7 @@ export default function TechnologyPage({ locale, copy }: { locale: Locale; copy:
 
       <ApplicationsShowcase id="tetbiqler" copy={technology} />
 
-      <ContactBanner copy={copy} />
+      <ContactBanner copy={copy} locale={locale} />
     </main>
 
     <SiteFooter locale={locale} copy={copy} />

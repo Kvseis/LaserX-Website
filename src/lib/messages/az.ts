@@ -79,7 +79,32 @@ const az = {
   },
   city: 'Bakı',
   location: 'Bakı, Azərbaycan',
+  privacy: {
+    title: 'Məxfilik siyasəti',
+    request: {
+      title: 'Sifariş forması',
+      text: 'Forma adınızı və səthin növünü soruşur. Təxmini ölçü və layihə qeydləri istəyə bağlıdır. Göndərdiyiniz məlumatlardan sorğunuza cavab vermək, işi qiymətləndirmək, qiyməti və vaxtı dəqiqləşdirmək üçün istifadə edirik.',
+    },
+    whatsapp: {
+      title: 'WhatsApp vasitəsilə əlaqə',
+      text: 'Formanı göndərəndə məlumatlar WhatsApp-a ötürülür və mesaj qaralaması kimi açılır. LaserX mesajı yalnız onu WhatsApp-da göndərdikdən sonra alır. Forma daxil etdiyiniz məlumatları saytın özündə saxlamır. WhatsApp-dan istifadənizə onun məxfilik siyasəti tətbiq olunur.',
+      policyLabel: 'WhatsApp-ın məxfilik siyasəti',
+    },
+    hosting: {
+      title: 'Saytın yerləşdirilməsi və kukilər',
+      text: 'Sayt Vercel-də yerləşir. Vercel saytı təqdim etmək və qorumaq üçün IP ünvanı kimi texniki sorğu məlumatlarını emal edə bilər. LaserX saytı reklam və ya ziyarətçi analitikası üçün kukilərdən istifadə etmir.',
+      policyLabel: 'Vercel-in məxfilik bildirişi',
+    },
+    contact: {
+      title: 'Məlumatlarınızla bağlı müraciət',
+      text: 'Məlumatlarınızla bağlı suallar üçün aşağıdakı kanallardan LaserX-lə əlaqə saxlayın. Bu kanallarla məlumatlarınıza çıxış, düzəliş və ya silinmə sorğusu da göndərə bilərsiniz.',
+    },
+  },
   meta: {
+    privacy: {
+      title: 'Məxfilik siyasəti | LaserX',
+      description: 'LaserX sifariş formasındakı məlumatların WhatsApp-a necə ötürüldüyünü və məxfiliklə bağlı necə əlaqə saxlaya biləcəyinizi öyrənin.',
+    },
     about: {
       title: 'Haqqımızda | LaserX Bakı',
       description: 'LaserX — Bakıda metal, daş və ağac üçün lazer təmizləmə. İş prinsiplərimiz və səthə uyğun təmizləmə yanaşmamızla tanış olun.',

@@ -101,7 +101,7 @@ export default function AboutPage({ locale, copy }: { locale: Locale; copy: Site
             </div>
           </section>
         </div>
-        <ContactBanner copy={copy} />
+        <ContactBanner copy={copy} locale={locale} />
       </AboutReveal>
       <SiteFooter locale={locale} copy={copy} />
     </div>

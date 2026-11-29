@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore, type FormEvent } from 'react';
 import { Onest } from 'next/font/google';
+import Link from 'next/link';
 import type { SiteCopy } from '@/lib/messages/az';
 import { whatsapp } from '@/lib/contact';
 import styles from './ContactBanner.module.css';
@@ -10,7 +11,11 @@ import ButtonArrow from './ButtonArrow';
 const onest = Onest({ subsets: ['latin'], display: 'swap' });
 const subscribe = () => () => {};
 
-export default function BookingForm({ copy }: { copy: SiteCopy['booking'] }) {
+export default function BookingForm({ copy, privacyHref, privacyLabel }: {
+  copy: SiteCopy['booking'];
+  privacyHref: string;
+  privacyLabel: string;
+}) {
   // Keep personal fields disabled until React can intercept form submission.
   const isReady = useSyncExternalStore(subscribe, () => true, () => false);
 
@@ -32,6 +37,8 @@ export default function BookingForm({ copy }: { copy: SiteCopy['booking'] }) {
     {isReady
       ? <button className={styles.submit} type="submit"><span>{copy.submit}</span><ButtonArrow /></button>
       : <a className={styles.submit} href={whatsapp}><span>{copy.openWhatsApp}</span><ButtonArrow /></a>}
-    <p className={styles.notice}>{copy.notice}</p>
+    <p className={styles.notice}>
+      {copy.notice}{' '}<Link prefetch={false} href={privacyHref}>{privacyLabel}</Link>
+    </p>
   </form>;
 }
