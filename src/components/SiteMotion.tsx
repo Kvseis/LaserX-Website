@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import type Lenis from 'lenis';
 
 const revealTargets = [
   '[data-motion-reveal]',
@@ -17,6 +18,50 @@ const revealTargets = [
 export default function SiteMotion() {
   const pathname = usePathname();
   const previousPath = useRef(pathname);
+
+  useEffect(() => {
+    const canSmooth = window.matchMedia('(prefers-reduced-motion: no-preference) and (any-pointer: fine)');
+    let lenis: Lenis | undefined;
+    let disposed = false;
+
+    async function updateSmoothScroll() {
+      if (!canSmooth.matches) {
+        lenis?.destroy();
+        lenis = undefined;
+        return;
+      }
+      const { default: SmoothScroll } = await import('lenis');
+      if (disposed || !canSmooth.matches || lenis) return;
+      lenis = new SmoothScroll({
+        autoRaf: true,
+        allowNestedScroll: true,
+        lerp: 0.09,
+        wheelMultiplier: 1.2,
+        virtualScroll: ({ deltaX, deltaY }) => Math.abs(deltaY) >= Math.abs(deltaX),
+      });
+    }
+
+    // Let keyboard scrolling, link targets, and history restoration take over immediately.
+    function cancelWheelMomentum() {
+      if (lenis?.isScrolling !== 'smooth') return;
+      lenis.stop();
+      lenis.start();
+    }
+
+    void updateSmoothScroll();
+    canSmooth.addEventListener('change', updateSmoothScroll);
+    window.addEventListener('click', cancelWheelMomentum, true);
+    window.addEventListener('keydown', cancelWheelMomentum, true);
+    window.addEventListener('popstate', cancelWheelMomentum);
+    return () => {
+      disposed = true;
+      lenis?.destroy();
+      canSmooth.removeEventListener('change', updateSmoothScroll);
+      window.removeEventListener('click', cancelWheelMomentum, true);
+      window.removeEventListener('keydown', cancelWheelMomentum, true);
+      window.removeEventListener('popstate', cancelWheelMomentum);
+    };
+  }, []);
 
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
