@@ -147,6 +147,16 @@
   }
 
   .section[data-static='false'] .content { opacity: var(--metal-title-opacity, 1); }
+
+  .content { --caption-frame: calc(var(--metal-caption-frame, 0) + 4); }
+  .woodCaption { --caption-frame: var(--wood-caption-frame, 0); }
+
+  .section[data-static='false'] .heading :global(.motion-word) {
+    --word-reveal: clamp(0, (var(--caption-frame) - var(--motion-word-index) * 4) / 4, 1);
+    opacity: var(--word-reveal);
+    translate: 0 calc((1 - var(--word-reveal)) * .45em);
+    clip-path: inset(-.2em -.25em calc((1 - var(--word-reveal)) * 115% - .3em));
+  }
 }
 
 @media (max-aspect-ratio: 4/3) {

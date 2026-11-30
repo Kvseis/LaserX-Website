@@ -284,10 +284,16 @@ async function verifyMotion() {
   await page.goto(baseUrl, { waitUntil: 'networkidle' });
   await page.locator('html.lenis').waitFor({ state: 'attached' });
 
-  const headline = page.locator('.hero-copy h1 > span');
+  const headline = page.locator('.hero-copy h1 .motion-word');
   const intro = page.locator('.results-intro');
   const resultCard = page.locator('.result-card').first();
-  if (await headline.evaluate((element) => getComputedStyle(element).animationName) !== 'motion-heading-in') {
+  const headlineMotion = await headline.evaluateAll((words) => words.map((word) => {
+    const { animationName, animationDelay } = getComputedStyle(word);
+    return [animationName, Number.parseFloat(animationDelay)];
+  }));
+  if (headlineMotion.length < 2 || headlineMotion.some(([name, delay], index) => (
+    name !== 'motion-word-in' || (index > 0 && delay <= headlineMotion[index - 1][1])
+  ))) {
     throw new Error('motion: hero başlığının animasiyası yoxdur');
   }
   await intro.scrollIntoViewIfNeeded();
@@ -306,7 +312,7 @@ async function verifyMotion() {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('.results-intro[data-motion-visible]').waitFor({ state: 'detached' });
   await page.locator('#xidmetler[data-scroll="native"]').waitFor({ state: 'attached' });
-  if (await headline.evaluate((element) => getComputedStyle(element).animationName) !== 'none') {
+  if (!await headline.evaluateAll((words) => words.every((word) => getComputedStyle(word).animationName === 'none'))) {
     throw new Error('motion: azaldılmış hərəkət ayarı tətbiq olunmadı');
   }
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -314,6 +320,23 @@ async function verifyMotion() {
   await intro.scrollIntoViewIfNeeded();
   if (await intro.getAttribute('data-motion-visible') !== null) {
     throw new Error('motion: görünmüş bölmənin animasiyası təkrar başladı');
+  }
+
+  await page.goto(`${baseUrl}/technology`, { waitUntil: 'networkidle' });
+  const processTitle = page.locator('#proses h2');
+  await processTitle.scrollIntoViewIfNeeded();
+  await processTitle.and(page.locator('[data-motion-visible]')).waitFor({ state: 'attached' });
+  const steps = page.locator('#proses article');
+  await steps.first().scrollIntoViewIfNeeded();
+  await steps.last().and(page.locator('[data-motion-visible]')).waitFor({ state: 'attached' });
+  const stepMotion = await steps.evaluateAll((cards) => cards.map((card) => {
+    const { animationName, animationDelay } = getComputedStyle(card, '::before');
+    return [animationName, Number.parseFloat(animationDelay)];
+  }));
+  if (stepMotion.length !== 4 || stepMotion.some(([name, delay], index) => (
+    name !== 'process-step-highlight' || (index > 0 && delay <= stepMotion[index - 1][1])
+  ))) {
+    throw new Error('motion: the four laser process cards must highlight in order');
   }
   await page.close();
 }

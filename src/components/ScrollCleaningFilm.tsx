@@ -5,6 +5,7 @@ import Image from 'next/image';
 import type { SiteCopy } from '@/lib/messages/az';
 import { filmFrameRate, filmSheets, getFilmConnection, metalSource, usesStaticFilm, woodSource } from './ScrollFilmAssets';
 import { createScrollFilmFrames } from './ScrollFilmFrames';
+import MotionWords from './MotionWords';
 import styles from './ScrollCleaningFilm.module.css';
 
 const metalEnd = 0.396;
@@ -13,6 +14,8 @@ const dustStart = 0.32;
 const dustEnd = 0.60;
 const woodPreloadStart = 0.14;
 const dustPreloadStart = 0.22;
+const woodCaptionStart = 0.76;
+const captionFrameCount = 26;
 const metalScrollExtra = 0.48;
 const metalScrollDistance = metalEnd + metalScrollExtra;
 const woodScrollScale = metalScrollDistance / (1 - woodStart);
@@ -147,7 +150,8 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
       const dustProgress = clampProgress((progress - dustStart) / (dustEnd - dustStart));
       const dustActive = dustProgress > 0 && dustProgress < 1;
       const veil = 0.88 * easeBetween(transition, 0.16, 0.48) * (1 - easeBetween(transition, 0.52, 0.84));
-      const woodTitleOpacity = easeBetween(transition, 0.76, 1) * (1 - easeBetween(woodProgress, 0.73, 0.91));
+      const woodCaptionProgress = clampProgress((transition - woodCaptionStart) / (1 - woodCaptionStart));
+      const woodTitleOpacity = easeBetween(transition, woodCaptionStart, 1) * (1 - easeBetween(woodProgress, 0.73, 0.91));
 
       if (progressChanged) {
         section.style.setProperty('--wood-opacity', String(easeBetween(transition, 0.46, 0.54)));
@@ -156,6 +160,8 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
         section.style.setProperty('--wood-title-opacity', String(woodTitleOpacity));
         section.style.setProperty('--metal-title-opacity', String(1 - easeBetween(transition, 0, 0.42)));
         section.style.setProperty('--film-progress', String(metalProgress));
+        section.style.setProperty('--metal-caption-frame', String(Math.round(metalProgress * (filmSheets.metal.frames - 1))));
+        section.style.setProperty('--wood-caption-frame', String(Math.round(woodCaptionProgress * captionFrameCount)));
       }
 
       if (target >= dustPreloadStart && target < dustEnd) dustFrames.preload();
@@ -256,7 +262,7 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
       />
       <canvas ref={metalCanvasRef} className={styles.video} width={filmSheets.metal.width} height={filmSheets.metal.height} aria-hidden="true" />
       <div className={styles.content}>
-        <h2 id="cleaning-film-title" className={styles.heading}>{copy.filmTitle}</h2>
+        <h2 id="cleaning-film-title" className={styles.heading}><MotionWords text={copy.filmTitle} /></h2>
         <div className={styles.scrollCue} aria-hidden="true">
           <span className={styles.progressTrack}><span className={styles.progressFill} /></span>
           <span>{copy.filmScrollCue} ↓</span>
@@ -268,7 +274,7 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
           <canvas ref={woodCanvasRef} width={filmSheets.wood.width} height={filmSheets.wood.height} />
         </div>
         <div className={styles.woodCaption}>
-          <h2 className={styles.heading}>{copy.woodFilmTitle}</h2>
+          <h2 className={styles.heading}><MotionWords text={copy.woodFilmTitle} /></h2>
         </div>
       </div>
       <div className={styles.dustVeil} aria-hidden="true" />

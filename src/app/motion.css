@@ -41,6 +41,12 @@
 }
 .result-card:focus-within .result-card-copy::after { transform: scaleX(1); }
 
+.motion-word {
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
 .results-intro::before {
   display: block;
   width: 42px;
@@ -83,7 +89,7 @@
 
   [data-motion-route]:focus-within { opacity: 1 !important; }
 
-  .hero-copy h1 > :is(span, em),
+  .hero-copy h1:not([data-motion-words]) > :is(span, em),
   .about-motion .hero-copy h1,
   [data-motion-hero]:not([data-motion-hero='description']) {
     animation: motion-heading-in 820ms var(--motion-entrance) var(--motion-delay, 0ms) backwards;
@@ -126,6 +132,12 @@
   [data-motion-visible]:nth-child(4n + 2) { --motion-delay: 65ms; }
   [data-motion-visible]:nth-child(4n + 3) { --motion-delay: 130ms; }
   [data-motion-visible]:nth-child(4n) { --motion-delay: 195ms; }
+
+  [data-motion-visible][data-motion-reveal='words'] { animation: none; }
+
+  :is([data-motion-words='hero'], [data-motion-words='scroll'][data-motion-visible]) .motion-word {
+    animation: motion-word-in 400ms steps(8, end) calc(var(--motion-word-index) * 68ms) backwards;
+  }
 
   :is(.results-intro, .methods-copy)[data-motion-visible] { animation: none; }
 
@@ -219,6 +231,11 @@
 @keyframes motion-heading-in {
   from { opacity: .42; translate: 0 .35em; clip-path: inset(-.2em -.65em 28%); }
   to { opacity: 1; translate: 0 0; clip-path: inset(-.2em -.65em); }
+}
+
+@keyframes motion-word-in {
+  from { opacity: 0; translate: 0 .55em; clip-path: inset(-.2em -.25em 100%); }
+  to { opacity: 1; translate: 0 0; clip-path: inset(-.2em -.25em -.3em); }
 }
 
 @keyframes motion-image-in {

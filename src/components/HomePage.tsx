@@ -17,6 +17,7 @@ import ComparisonIcon from './ComparisonIcon';
 import HomeLoadingScreen from './HomeLoadingScreen';
 import HomeOpening from './HomeOpening';
 import openingStyles from './HomeOpening.module.css';
+import MotionWords, { countMotionWords } from './MotionWords';
 
 const heroImageId = 'home-hero-image';
 const heroSky = '/images/hero-sky.webp';
@@ -55,7 +56,10 @@ export default function HomePage({ locale, copy }: { locale: Locale; copy: SiteC
             <div className="hero-shade" />
           </div>
           <div className="hero-copy">
-            <h1><span>{home.headline[0]}</span>{' '}<em>{home.headline[1]}</em></h1>
+            <h1 data-motion-words="hero">
+              <span><MotionWords text={home.headline[0]} /></span>{' '}
+              <em><MotionWords text={home.headline[1]} start={countMotionWords(home.headline[0])} /></em>
+            </h1>
             <div className="hero-details">
               <p>{home.description}</p>
               <div className="hero-actions">
@@ -120,7 +124,10 @@ export default function HomePage({ locale, copy }: { locale: Locale; copy: SiteC
             <Image src="/images/technology-hero.webp" width={1920} height={1080} sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 1565px) 92vw, 1440px" alt={home.technologyAlt} />
           </div>
           <div className="technology-preview-copy">
-            <h2>{home.technologyTitle[0]} <em>{home.technologyTitle[1]}</em></h2>
+            <h2 data-motion-words="scroll" data-motion-reveal="words">
+              <MotionWords text={home.technologyTitle[0]} />{' '}
+              <em><MotionWords text={home.technologyTitle[1]} start={countMotionWords(home.technologyTitle[0])} /></em>
+            </h2>
             <p>{home.technologyDescription}</p>
             <ul>
               {home.technologyPoints.map((point) => <li key={point}><span aria-hidden="true">✓</span>{point}</li>)}

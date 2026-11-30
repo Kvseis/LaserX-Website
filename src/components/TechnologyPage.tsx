@@ -10,6 +10,7 @@ import SiteHeader from './SiteHeader';
 import { whatsapp } from '@/lib/contact';
 import WhatsAppLogo from './WhatsAppLogo';
 import ButtonArrow from './ButtonArrow';
+import MotionWords, { countMotionWords } from './MotionWords';
 
 const onest = Onest({ subsets: ['latin'], display: 'swap' });
 
@@ -25,16 +26,20 @@ function BenefitIcon({ index }: { index: number }) {
 
 function ProcessIcon({ index }: { index: number }) {
   const icons = [
-    <><path d="M39 10h18v18H39zM43 28v9h10v-9M48 37v13M30 63h36M35 56l6-4m14 0 6 4m-26 0-7 1m33 0 7 1" /></>,
+    <><path d="M39 10h18v18H39zM43 28v9h10v-9M30 63h36M35 56l6-4m14 0 6 4m-26 0-7 1m33 0 7 1" /><path className={styles.stepBeam} d="M48 37v26" /></>,
     <><path d="M48 10v34M42 16v26M54 20v22M29 62h38v8H29z" /><circle cx="27" cy="45" r="3" /><circle cx="37" cy="51" r="3" /><circle cx="47" cy="48" r="3" /><circle cx="58" cy="52" r="3" /><circle cx="68" cy="44" r="3" /></>,
     <><path d="M29 63h38v8H29zM38 52c-7-8 7-10 0-19M48 52c-7-8 7-10 0-19M58 52c-7-8 7-10 0-19" /></>,
     <><path d="M29 63h38v8H29zM48 15l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Zm17 20 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5ZM31 37l2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4Z" /></>,
   ];
-  return <svg viewBox="0 0 96 80" aria-hidden="true">{icons[index]}</svg>;
+  return <svg viewBox="0 0 96 80" aria-hidden="true">
+    {icons[index]}
+    <circle className={styles.stepContact} cx="48" cy="63" r="7" />
+  </svg>;
 }
 
 export default function TechnologyPage({ locale, copy }: { locale: Locale; copy: SiteCopy }) {
   const { nav, home, technology } = copy;
+  const [processStart, processEmphasis, processEnd] = technology.processTitle;
 
   return <div className={styles.page}>
     <SiteHeader locale={locale} page="technology" copy={nav} bookingLabel={copy.footer.booking} />
@@ -52,7 +57,10 @@ export default function TechnologyPage({ locale, copy }: { locale: Locale; copy:
         />
         <div className={`hero-shade ${styles.heroShade}`} aria-hidden="true" />
         <div className={`hero-copy ${styles.heroCopy}`}>
-          <h1><span>{home.technologyTitle[0]}</span>{' '}<em>{home.technologyTitle[1]}</em></h1>
+          <h1 data-motion-words="hero">
+            <span><MotionWords text={home.technologyTitle[0]} /></span>{' '}
+            <em><MotionWords text={home.technologyTitle[1]} start={countMotionWords(home.technologyTitle[0])} /></em>
+          </h1>
           <div className="hero-details">
             <p>{technology.description}</p>
             <div className={`hero-actions ${styles.heroActions}`}>
@@ -75,7 +83,14 @@ export default function TechnologyPage({ locale, copy }: { locale: Locale; copy:
       </div>
 
       <section className={styles.process} id="proses">
-        <div className={`${styles.sectionIntro} ${styles.processIntro}`} data-motion-reveal><h2>{technology.processTitle[0]}<em>{technology.processTitle[1]}</em>{technology.processTitle[2]}</h2><p>{technology.processDescription}</p></div>
+        <div className={`${styles.sectionIntro} ${styles.processIntro}`}>
+          <h2 data-motion-words="scroll" data-motion-reveal="words">
+            <MotionWords text={processStart} />
+            <em><MotionWords text={processEmphasis} start={countMotionWords(processStart)} /></em>
+            <MotionWords text={processEnd} start={countMotionWords(processStart) + countMotionWords(processEmphasis)} />
+          </h2>
+          <p data-motion-reveal>{technology.processDescription}</p>
+        </div>
         <div className={styles.processGrid}>
           {technology.process.map(([title, text], index) => <article data-motion-reveal key={title}>
             <span className={styles.stepNumber}>{index + 1}</span>

@@ -199,6 +199,57 @@
   stroke-linejoin: round;
 }
 
+.stepContact { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .processGrid article:nth-child(2n) { --process-step-delay: 140ms; }
+
+  @media (min-width: 1001px) {
+    .processGrid article:nth-child(3) { --process-step-delay: 280ms; }
+    .processGrid article:nth-child(4) { --process-step-delay: 420ms; }
+  }
+
+  @media (max-width: 760px) {
+    .processGrid article:nth-child(2n) { --process-step-delay: 0ms; }
+  }
+
+  .processGrid article[data-motion-visible]::before {
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--tech-red);
+    border-radius: inherit;
+    background: radial-gradient(ellipse at center, #ef514917, transparent 68%);
+    pointer-events: none;
+    content: '';
+    animation: process-step-highlight 540ms ease-out calc(var(--process-step-delay, 0ms) + 260ms) both;
+  }
+
+  article[data-motion-visible] .stepBeam {
+    stroke-dasharray: 26;
+    animation: process-beam-progress 260ms linear var(--process-step-delay, 0ms) backwards;
+  }
+
+  article[data-motion-visible] .stepContact {
+    fill: currentColor;
+    stroke: none;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: process-contact-pulse 470ms ease-out calc(var(--process-step-delay, 0ms) + 260ms) both;
+  }
+}
+
+@keyframes process-beam-progress { from { stroke-dashoffset: 26; } }
+
+@keyframes process-step-highlight {
+  0%, 100% { opacity: 0; }
+  17% { opacity: .85; }
+}
+
+@keyframes process-contact-pulse {
+  from { opacity: .72; scale: .3; }
+  to { opacity: 0; scale: 2; }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .processGrid article:hover {
     background: #171919;
