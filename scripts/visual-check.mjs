@@ -151,6 +151,9 @@ async function verifyViewport(name, viewport) {
   if ((await resultGrid.locator('article').count()) !== 8) {
     throw new Error(`${name}: səkkiz müqayisə kartı görünməlidir`);
   }
+  if (!await page.locator('#results-disclosure').isVisible()) {
+    throw new Error(`${name}: illüstrativ müqayisələr barədə qeyd görünmür`);
+  }
 
   const rustSlider = page.getByRole('slider', { name: 'Pas və oksid əvvəl və sonra müqayisəsi' });
   const rustForward = page.getByRole('button', { name: 'Pas və oksid: sonranı daha çox göstər' });
@@ -276,13 +279,53 @@ async function verifyLanguages() {
   return variants.map(({ locale }) => locale);
 }
 
+async function verifyMotion() {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
+  await page.goto(baseUrl, { waitUntil: 'networkidle' });
+  await page.locator('html.lenis').waitFor({ state: 'attached' });
+
+  const headline = page.locator('.hero-copy h1 > span');
+  const intro = page.locator('.results-intro');
+  const resultCard = page.locator('.result-card').first();
+  if (await headline.evaluate((element) => getComputedStyle(element).animationName) !== 'motion-heading-in') {
+    throw new Error('motion: hero başlığının animasiyası yoxdur');
+  }
+  await intro.scrollIntoViewIfNeeded();
+  await intro.and(page.locator('[data-motion-visible]')).waitFor({ state: 'attached' });
+  if (await intro.locator('h2').evaluate((element) => getComputedStyle(element).animationName) !== 'motion-heading-in') {
+    throw new Error('motion: nəticələr bölməsi animasiya ilə görünmədi');
+  }
+
+  const slider = resultCard.getByRole('slider');
+  await slider.focus();
+  if (!await slider.evaluate((element) => element.matches(':focus-visible'))
+    || await resultCard.evaluate((element) => getComputedStyle(element).opacity) !== '1') {
+    throw new Error('motion: animasiya klaviatura fokusunu gizlədir');
+  }
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('.results-intro[data-motion-visible]').waitFor({ state: 'detached' });
+  await page.locator('#xidmetler[data-scroll="native"]').waitFor({ state: 'attached' });
+  if (await headline.evaluate((element) => getComputedStyle(element).animationName) !== 'none') {
+    throw new Error('motion: azaldılmış hərəkət ayarı tətbiq olunmadı');
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.locator('#xidmetler[data-scroll="page"]').waitFor({ state: 'attached' });
+  await intro.scrollIntoViewIfNeeded();
+  if (await intro.getAttribute('data-motion-visible') !== null) {
+    throw new Error('motion: görünmüş bölmənin animasiyası təkrar başladı');
+  }
+  await page.close();
+}
+
 try {
   const results = [];
   results.push(await verifyViewport('desktop', { width: 1440, height: 900 }));
   results.push(await verifyViewport('tablet', { width: 820, height: 1180 }));
   results.push(await verifyViewport('mobile', { width: 390, height: 844 }));
   const languages = await verifyLanguages();
-  console.log(JSON.stringify({ ok: true, results, languages }, null, 2));
+  await verifyMotion();
+  console.log(JSON.stringify({ ok: true, results, languages, motion: true }, null, 2));
 } finally {
   await browser.close();
 }

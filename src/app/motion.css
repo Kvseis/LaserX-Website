@@ -1,5 +1,6 @@
 :root {
   --motion-ease: cubic-bezier(.2, .75, .25, 1);
+  --motion-entrance: cubic-bezier(.16, 1, .3, 1);
   --motion-fast: 180ms;
   --motion-medium: 320ms;
 }
@@ -40,6 +41,15 @@
 }
 .result-card:focus-within .result-card-copy::after { transform: scaleX(1); }
 
+.results-intro::before {
+  display: block;
+  width: 42px;
+  height: 2px;
+  margin: 0 auto 18px;
+  background: var(--red);
+  content: '';
+}
+
 @media (hover: hover) and (pointer: fine) {
   .comparison-row:hover .comparison-criterion { background-color: #e0d9d1; }
   .comparison-row:hover .laser-value { background-color: #2b2d2d; }
@@ -68,43 +78,81 @@
   }
 
   [data-motion-route] {
-    animation: motion-page-in 360ms var(--motion-ease) backwards;
+    animation: motion-page-in 420ms var(--motion-entrance) backwards;
   }
 
   [data-motion-route]:focus-within { opacity: 1 !important; }
 
   .hero-copy h1 > :is(span, em),
+  .about-motion .hero-copy h1,
+  [data-motion-hero]:not([data-motion-hero='description']) {
+    animation: motion-heading-in 820ms var(--motion-entrance) var(--motion-delay, 0ms) backwards;
+  }
+
   .hero-details > p,
   .hero-actions,
-  .about-motion :is(h1, h1 + p),
-  [data-motion-hero] {
-    animation: motion-heading-in 620ms var(--motion-ease) backwards;
+  [data-motion-hero='description'] {
+    animation: motion-rise 660ms var(--motion-entrance) var(--motion-delay, 0ms) backwards;
   }
 
   .hero-copy h1 > em,
-  .about-motion h1 + p,
-  [data-motion-hero='description'] { animation-delay: 65ms; }
-  .hero-details > p { animation-delay: 130ms; }
-  .hero-actions { animation-delay: 185ms; }
+  [data-motion-hero='description'] { --motion-delay: 100ms; }
+  .hero-details > p { --motion-delay: 190ms; }
+  .hero-actions { --motion-delay: 260ms; }
   .hero-actions:focus-within { animation: none; }
 
-  .hero:not(.home-main .hero) .hero-sky,
-  .about-motion section:has(h1) img,
+  .hero-sky,
   [data-motion-hero-image] {
-    animation: motion-image-in 1050ms var(--motion-ease) backwards;
+    animation: motion-image-in 1450ms var(--motion-entrance) backwards;
+  }
+
+  .hero-shade { overflow: clip; }
+  .hero-shade::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 38%, #f0f6ff1a 50%, #f0f6ff66 53%, transparent 57%);
+    content: '';
+    opacity: 0;
+    pointer-events: none;
+    animation: motion-light-sweep 1250ms ease-out 180ms backwards;
   }
 
   [data-motion-visible] {
-    animation: motion-reveal 620ms var(--motion-ease) var(--motion-delay, 0ms) backwards;
+    animation: motion-rise 680ms var(--motion-entrance) var(--motion-delay, 0ms) backwards;
   }
 
   [data-motion-visible]:focus-within { opacity: 1 !important; translate: none !important; }
 
-  [data-motion-visible]:nth-child(4n + 2) { --motion-delay: 40ms; }
-  [data-motion-visible]:nth-child(4n + 3) { --motion-delay: 80ms; }
-  [data-motion-visible]:nth-child(4n) { --motion-delay: 120ms; }
+  [data-motion-visible]:nth-child(4n + 2) { --motion-delay: 65ms; }
+  [data-motion-visible]:nth-child(4n + 3) { --motion-delay: 130ms; }
+  [data-motion-visible]:nth-child(4n) { --motion-delay: 195ms; }
+
+  :is(.results-intro, .methods-copy)[data-motion-visible] { animation: none; }
+
+  .results-intro[data-motion-visible] h2,
+  .methods-copy[data-motion-visible] h2 > * {
+    animation: motion-heading-in 800ms var(--motion-entrance) var(--motion-delay, 0ms) backwards;
+  }
+  .methods-copy[data-motion-visible] h2 > em { --motion-delay: 85ms; }
+  .methods-copy[data-motion-visible] h2 > :last-child { --motion-delay: 170ms; }
+  .results-intro[data-motion-visible] p {
+    animation: motion-rise 680ms var(--motion-entrance) 130ms backwards;
+  }
+  .results-intro[data-motion-visible]::before {
+    animation: motion-scroll-progress 680ms var(--motion-entrance) backwards;
+  }
+
+  [data-motion-visible][data-motion-reveal='media'] {
+    animation: motion-media-in 1000ms var(--motion-entrance) backwards;
+  }
   [data-motion-visible][data-motion-reveal='media'] img {
-    animation: motion-image-in 920ms var(--motion-ease) backwards;
+    animation: motion-image-in 1250ms var(--motion-entrance) backwards;
+  }
+
+  @media (max-width: 760px) {
+    .result-grid > [data-motion-visible],
+    .comparison-row[data-motion-visible],
+    #suallar details[data-motion-visible] { --motion-delay: 0ms; }
   }
 
   .language-switch .language-chevron { transition: transform 220ms var(--motion-ease); }
@@ -112,8 +160,11 @@
   .menu-button span { transition: transform 220ms var(--motion-ease); }
 
   .result-card-copy::after { transition: transform var(--motion-medium) var(--motion-ease); }
+  .result-card {
+    transition: border-color 240ms ease, transform var(--motion-medium) var(--motion-ease);
+  }
   .technology-preview-media img { transition: transform 700ms var(--motion-ease); }
-  .technology-preview-inner:has(.technology-preview-cta:focus-visible) img { transform: scale(1.035); }
+  .technology-preview-inner:has(.technology-preview-cta:focus-visible) img { transform: scale(1.055); }
 
   .button-arrow,
   .nav-brand img,
@@ -127,12 +178,13 @@
   .result-handle button:active svg { transform: scale(.86); }
 
   @media (hover: hover) and (pointer: fine) {
+    .result-card:hover { transform: translateY(-4px); }
     :is(a, button):hover .button-arrow { transform: translateX(3px); }
     .nav-brand:hover img { transform: scale(1.05); }
     .nav-call:hover svg { transform: rotate(-12deg) scale(1.12); }
     .nav-whatsapp:hover img { transform: scale(1.12); }
     .result-handle button:hover:not(:active) svg { transform: scale(1.15); }
-    .technology-preview-inner:hover .technology-preview-media img { transform: scale(1.035); }
+    .technology-preview-inner:hover .technology-preview-media img { transform: scale(1.055); }
   }
 
   @media (max-width: 1100px) {
@@ -165,17 +217,28 @@
 }
 
 @keyframes motion-heading-in {
-  from { opacity: .64; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: .42; translate: 0 .35em; clip-path: inset(-.2em -.65em 28%); }
+  to { opacity: 1; translate: 0 0; clip-path: inset(-.2em -.65em); }
 }
 
 @keyframes motion-image-in {
-  from { scale: 1.045; }
+  from { scale: 1.09; }
   to { scale: 1; }
 }
 
-@keyframes motion-reveal {
-  from { opacity: .34; translate: 0 22px; }
+@keyframes motion-rise {
+  from { opacity: .46; translate: 0 clamp(12px, 2.2vw, 28px); }
+}
+
+@keyframes motion-media-in {
+  from { opacity: .5; clip-path: inset(14% 0 0); }
+  to { opacity: 1; clip-path: inset(0); }
+}
+
+@keyframes motion-light-sweep {
+  from { opacity: 0; transform: translateX(-72%); }
+  34% { opacity: .42; }
+  to { opacity: 0; transform: translateX(72%); }
 }
 
 @keyframes motion-menu-in {
@@ -183,7 +246,7 @@
   to { opacity: 1; translate: 0 0; }
 }
 
-@keyframes motion-page-in { from { opacity: .76; } }
+@keyframes motion-page-in { from { opacity: .7; } }
 @keyframes motion-route-out { to { opacity: 0; translate: 0 -5px; } }
 @keyframes motion-route-in { from { opacity: 0; translate: 0 9px; } }
 

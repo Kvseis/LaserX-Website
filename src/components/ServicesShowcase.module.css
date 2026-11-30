@@ -37,10 +37,23 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .media img { transition: transform 780ms var(--motion-ease); }
-  .cardContent, .icon { transition: transform var(--motion-medium) var(--motion-ease); }
+  .cardContent { transition: transform var(--motion-medium) var(--motion-ease); }
+  .icon { transition: transform var(--motion-medium) var(--motion-ease), border-color var(--motion-fast) ease, background-color var(--motion-fast) ease; }
+  .cardContent::after {
+    position: absolute;
+    inset: 20px 20px auto;
+    height: 1px;
+    background: linear-gradient(90deg, #ff8e77, #ef5149 55%, transparent);
+    content: '';
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 480ms var(--motion-ease);
+  }
   @media (hover: hover) and (pointer: fine) {
     .service:hover .media img { transform: scale(1.065); }
-    .service:hover :is(.cardContent, .icon) { transform: translateY(-5px); }
+    .service:hover .cardContent { transform: translateY(-5px); }
+    .service:hover .cardContent::after { transform: scaleX(1); }
+    .service:hover .icon { transform: scale(1.12); border-color: #ef5149; background-color: #442021; }
   }
 
   .arrows button:enabled { transition: color var(--motion-fast) ease, background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, scale var(--motion-fast) var(--motion-ease); }

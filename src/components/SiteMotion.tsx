@@ -11,7 +11,7 @@ const revealTargets = [
   '.methods-copy',
   '.comparison-row',
   '.technology-preview-copy > :is(h2, p, ul)',
-  '.about-motion h2:not([data-about-text])',
+  '.about-motion h2:not([data-about-text], [data-motion-reveal] *)',
   '.about-motion [data-about-media]',
 ].join(', ');
 
@@ -70,12 +70,16 @@ export default function SiteMotion() {
     const main = routeChanged && motion.matches && !window.location.hash
       ? document.querySelector('main')
       : null;
+    const revealed = new WeakSet<Element>();
     let observer: IntersectionObserver | undefined;
 
     function observe() {
       observer?.disconnect();
       if (!motion.matches) {
         main?.removeAttribute('data-motion-route');
+        for (const target of document.querySelectorAll('[data-motion-visible]')) {
+          target.removeAttribute('data-motion-visible');
+        }
         return;
       }
       if (!('IntersectionObserver' in window)) return;
@@ -87,13 +91,14 @@ export default function SiteMotion() {
             outside.add(entry.target);
             continue;
           }
+          revealed.add(entry.target);
           if (outside.has(entry.target)) entry.target.setAttribute('data-motion-visible', '');
           activeObserver.unobserve(entry.target);
         }
       });
 
       for (const target of document.querySelectorAll(revealTargets)) {
-        if (target.hasAttribute('data-motion-visible')) continue;
+        if (revealed.has(target) || target.hasAttribute('data-motion-visible')) continue;
         observer.observe(target);
       }
     }
