@@ -141,11 +141,10 @@ const az = {
   results: {
     title: 'Fərqi özünüz görün.',
     instructions: 'Şəkildəki xətti sürüşdürün.',
-    disclosure: 'AI ilə hazırlanmış illüstrativ müqayisələrdir; nəticə səthə görə dəyişə bilər.',
     before: 'Əvvəl',
     after: 'Sonra',
-    beforeAlt: 'təmizlənmədən əvvəl',
-    afterAlt: 'təmizlənmiş səth',
+    beforeAlt: 'təmizlənmədən əvvəlki səthin AI illüstrasiyası',
+    afterAlt: 'təmizlənmiş səthin AI illüstrasiyası',
     slider: '{title} əvvəl və sonra müqayisəsi',
     moreBefore: 'əvvəli daha çox göstər',
     moreAfter: 'sonranı daha çox göstər',

@@ -143,11 +143,10 @@ const en: SiteCopy = {
   results: {
     title: 'See the difference.',
     instructions: 'Drag the line across the image.',
-    disclosure: 'These are AI-generated illustrations. Results depend on the surface.',
     before: 'Before',
     after: 'After',
-    beforeAlt: 'before cleaning',
-    afterAlt: 'cleaned surface',
+    beforeAlt: 'AI illustration of the surface before cleaning',
+    afterAlt: 'AI illustration of the surface after cleaning',
     slider: '{title} before-and-after comparison',
     moreBefore: 'show more of the before image',
     moreAfter: 'show more of the after image',

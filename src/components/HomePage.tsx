@@ -71,11 +71,10 @@ export default function HomePage({ locale, copy }: { locale: Locale; copy: SiteC
         <ScrollCleaningFilm copy={home} heroImageId={heroImageId} />
       </HomeOpening>
 
-      <section className="results-section" id="neticeler" aria-labelledby="results-title" aria-describedby="results-disclosure"><div className="results wrap">
+      <section className="results-section" id="neticeler" aria-labelledby="results-title"><div className="results wrap">
         <div className="results-intro">
           <h2 id="results-title">{results.title}</h2>
           <p>{results.instructions}</p>
-          <p className="results-disclosure" id="results-disclosure">{results.disclosure}</p>
         </div>
         <div className="result-grid">
           {resultIds.map((id, index) => {

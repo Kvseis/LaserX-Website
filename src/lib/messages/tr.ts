@@ -143,11 +143,10 @@ const tr: SiteCopy = {
   results: {
     title: 'Farkı kendiniz görün.',
     instructions: 'Görseldeki çizgiyi kaydırın.',
-    disclosure: 'Görseller yapay zekâyla hazırlanmış örneklerdir. Sonuç yüzeye göre değişebilir.',
     before: 'Önce',
     after: 'Sonra',
-    beforeAlt: 'temizlemeden önce',
-    afterAlt: 'temizlenmiş yüzey',
+    beforeAlt: 'yapay zekâyla oluşturulan temizlik öncesi yüzey görseli',
+    afterAlt: 'yapay zekâyla oluşturulan temizlik sonrası yüzey görseli',
     slider: '{title} önce ve sonra karşılaştırması',
     moreBefore: 'önceki görüntüyü daha fazla göster',
     moreAfter: 'sonraki görüntüyü daha fazla göster',

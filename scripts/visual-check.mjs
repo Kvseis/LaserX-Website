@@ -151,8 +151,8 @@ async function verifyViewport(name, viewport) {
   if ((await resultGrid.locator('article').count()) !== 8) {
     throw new Error(`${name}: səkkiz müqayisə kartı görünməlidir`);
   }
-  if (!await page.locator('#results-disclosure').isVisible()) {
-    throw new Error(`${name}: illüstrativ müqayisələr barədə qeyd görünmür`);
+  if (await page.locator('#neticeler .results-intro > p').count() !== 1) {
+    throw new Error(`${name}: müqayisə başlığının altında yalnız sürüşdürmə təlimatı olmalıdır`);
   }
 
   const rustSlider = page.getByRole('slider', { name: 'Pas və oksid əvvəl və sonra müqayisəsi' });
