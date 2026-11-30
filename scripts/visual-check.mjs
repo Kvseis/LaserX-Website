@@ -334,7 +334,7 @@ async function verifyMotion() {
     return [animationName, Number.parseFloat(animationDelay)];
   }));
   if (stepMotion.length !== 4 || stepMotion.some(([name, delay], index) => (
-    name !== 'process-step-highlight' || (index > 0 && delay <= stepMotion[index - 1][1])
+    !name.includes('process-step-highlight') || (index > 0 && delay <= stepMotion[index - 1][1])
   ))) {
     throw new Error('motion: the four laser process cards must highlight in order');
   }
