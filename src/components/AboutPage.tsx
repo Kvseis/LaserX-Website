@@ -88,7 +88,7 @@ export default function AboutPage({ locale, copy }: { locale: Locale; copy: Site
               resultsLabel: about.resultsLink,
             }}
           />
-          <Steps label={about.processLabel} title={about.processTitle} titles={about.process} details={about.processDetails} />
+          <Steps title={about.processTitle} titles={about.process} details={about.processDetails} />
           <section className={styles.equipmentSection} aria-labelledby="equipment-title">
             <div className={`${styles.container} ${styles.equipment}`}>
               <div>

@@ -7,7 +7,7 @@ import type { AboutCopy } from '@/lib/about-copy';
 import { aboutReveal, aboutViewport, useAboutReducedMotion } from './about-section-motion';
 import styles from './AboutPage.module.css';
 
-type StepsProps = { label: string; title: string; titles: AboutCopy['process']; details: AboutCopy['processDetails'] };
+type StepsProps = { title: string; titles: AboutCopy['process']; details: AboutCopy['processDetails'] };
 
 const images = ['/steps/1.jpg', '/steps/2.jpg', '/steps/3.jpg', '/steps/4.jpg'];
 const desktopSizes = '(min-width: 1292px) 540px, (min-width: 1101px) 43vw, 46vw';
@@ -18,7 +18,7 @@ const stepReveal = {
   visible: { ...aboutReveal.visible, transition: { ...aboutReveal.visible.transition, delay: 0.08 } },
 };
 
-function StepsHeading({ label, title, id }: { label: string; title: string; id: string }) {
+function StepsHeading({ title, id }: { title: string; id: string }) {
   return (
     <motion.div
       className={`${styles.stepHeading} ${styles.featureReveal}`}
@@ -27,13 +27,12 @@ function StepsHeading({ label, title, id }: { label: string; title: string; id: 
       whileInView="visible"
       viewport={aboutViewport}
     >
-      <p className={styles.eyebrow}>{label}</p>
       <h2 id={id}>{title}</h2>
     </motion.div>
   );
 }
 
-function StepsDesktop({ label, title, titles, details }: StepsProps) {
+function StepsDesktop({ title, titles, details }: StepsProps) {
   const section = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const reduced = useAboutReducedMotion();
@@ -46,7 +45,7 @@ function StepsDesktop({ label, title, titles, details }: StepsProps) {
   return (
     <section className={styles.stepsDesktop} ref={section} aria-labelledby="steps-desktop-title">
       <div className={`${styles.container} ${styles.stepsSticky}`}>
-        <StepsHeading label={label} title={title} id="steps-desktop-title" />
+        <StepsHeading title={title} id="steps-desktop-title" />
         <motion.div
           className={`${styles.stepLayout} ${styles.featureReveal}`}
           variants={stepReveal}
@@ -97,7 +96,7 @@ function StepsDesktop({ label, title, titles, details }: StepsProps) {
   );
 }
 
-function StepsMobile({ label, title, titles, details }: StepsProps) {
+function StepsMobile({ title, titles, details }: StepsProps) {
   const rail = useRef<HTMLOListElement>(null);
   const [active, setActive] = useState(0);
   const reduced = useAboutReducedMotion();
@@ -116,7 +115,7 @@ function StepsMobile({ label, title, titles, details }: StepsProps) {
 
   return (
     <section className={`${styles.container} ${styles.stepsMobile}`} aria-labelledby="steps-mobile-title">
-      <StepsHeading label={label} title={title} id="steps-mobile-title" />
+      <StepsHeading title={title} id="steps-mobile-title" />
       <motion.div
         className={styles.featureReveal}
         variants={stepReveal}

@@ -9,7 +9,7 @@ export type AboutCopy = {
   applicationsTitle: string; applicationsIntro: string;
   serviceDetails: [string, string, string, string, string, string, string, string];
   resultsLink: string; technologyLink: string;
-  processLabel: string; processTitle: string;
+  processTitle: string;
   process: [string, string, string, string];
   processDetails: [string, string, string, string];
   equipment: { title: string; description: string };
@@ -52,8 +52,7 @@ const aboutCopy: Record<Locale, AboutCopy> = {
     ],
     resultsLink: 'İllüstrativ müqayisələrə bax',
     technologyLink: 'Lazerin iş prinsipi',
-    processLabel: 'Necə işləyirik',
-    processTitle: 'Şəkildən son yoxlamaya.',
+    processTitle: 'Necə işləyirik',
     process: ['Şəkil göndərin', 'Kiçik sahədə sınaq', 'Lazerlə təmizləmə', 'Son yoxlama'],
     processDetails: [
       'WhatsApp-da səthin şəklini, təxmini ölçülərini və işin yerini göndərin. Bu məlumatlar əsasında işin həcmini, ilkin qiyməti və müddəti müzakirə edirik.',
@@ -102,8 +101,7 @@ const aboutCopy: Record<Locale, AboutCopy> = {
     ],
     resultsLink: 'See illustrative comparisons',
     technologyLink: 'How laser cleaning works',
-    processLabel: 'How we work',
-    processTitle: 'From your photo to the final check.',
+    processTitle: 'How we work',
     process: ['Send a photo', 'Test a small area', 'Laser cleaning', 'Final check'],
     processDetails: [
       'Send a photo, approximate dimensions and the job location on WhatsApp. We use those details to discuss scope, an initial estimate and timing.',
@@ -152,8 +150,7 @@ const aboutCopy: Record<Locale, AboutCopy> = {
     ],
     resultsLink: 'Смотреть иллюстративные сравнения',
     technologyLink: 'Как работает лазерная очистка',
-    processLabel: 'Как мы работаем',
-    processTitle: 'От фотографии до финальной проверки.',
+    processTitle: 'Как мы работаем',
     process: ['Пришлите фото', 'Проба на небольшом участке', 'Лазерная очистка', 'Проверка результата'],
     processDetails: [
       'Отправьте в WhatsApp фото, примерные размеры и адрес объекта. По этим данным обсудим объём работ, предварительную стоимость и сроки.',
@@ -202,8 +199,7 @@ const aboutCopy: Record<Locale, AboutCopy> = {
     ],
     resultsLink: 'Temsili karşılaştırmaları görün',
     technologyLink: 'Lazerle temizleme nasıl çalışır?',
-    processLabel: 'Nasıl çalışıyoruz',
-    processTitle: 'Fotoğraftan son kontrole.',
+    processTitle: 'Nasıl çalışıyoruz',
     process: ['Fotoğraf gönderin', 'Küçük alanda deneme', 'Lazerle temizleme', 'Son kontrol'],
     processDetails: [
       'Yüzeyin fotoğrafını, yaklaşık ölçülerini ve işin yapılacağı yeri WhatsApp’tan gönderin. Bu bilgilerle işin kapsamını, tahmini ücreti ve süreyi konuşuyoruz.',
