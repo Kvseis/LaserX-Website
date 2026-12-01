@@ -79,7 +79,7 @@ const aboutCopy: Record<Locale, AboutCopy> = {
     ],
     storyImageAlt: 'AI-generated illustration of a steel die with rusted and cleaned areas',
     principles: {
-      title: 'How we work',
+      title: 'Our principles',
       statement: 'We combine modern technology with an approach suited to each surface.',
       values: [
         { title: 'Technology', text: 'We direct laser energy at the unwanted layer.' },
