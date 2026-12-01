@@ -22,6 +22,7 @@ const stepReveal = {
   ...aboutReveal,
   visible: { ...aboutReveal.visible, transition: { ...aboutReveal.visible.transition, delay: 0.08 } },
 };
+const captionEase = [0.2, 0.7, 0.25, 1] as const;
 
 function StepsHeading({ title, id }: { title: string; id: string }) {
   return (
@@ -43,6 +44,7 @@ function StepsDesktop({ title, titles, details }: StepsProps) {
   const reduced = useAboutReducedMotion();
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] });
   const crossfade = { duration: reduced ? 0 : 0.36, ease: 'easeInOut' } as const;
+  const captionStart = reduced ? false : { opacity: 0.4, y: 8, filter: 'blur(2px)' };
 
   useMotionValueEvent(scrollYProgress, 'change', (progress) => {
     setActive(stepIndex(Math.floor(progress * titles.length)));
@@ -78,17 +80,19 @@ function StepsDesktop({ title, titles, details }: StepsProps) {
               {titles.map((step, index) => <li key={step}><strong>{step}</strong><p>{details[index]}</p></li>)}
             </ol>
             <div className={styles.stepTitles} aria-hidden="true">
-              <AnimatePresence initial={false}>
+              <AnimatePresence initial={false} mode="wait">
                 <motion.div
                   key={active}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={crossfade}
+                  exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.12 } }}
+                  transition={{ duration: reduced ? 0 : 0.24, ease: captionEase }}
                 >
                   <span className={styles.stepNumber}>{stepNumber(active)}</span>
-                  <h3>{titles[active]}</h3>
-                  <p className={styles.stepDetail}>{details[active]}</p>
+                  <motion.h3 initial={captionStart} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                    transition={{ duration: reduced ? 0 : 0.36, ease: captionEase }}>{titles[active]}</motion.h3>
+                  <motion.p className={styles.stepDetail} initial={captionStart} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                    transition={{ duration: reduced ? 0 : 0.34, delay: reduced ? 0 : 0.08, ease: captionEase }}>{details[active]}</motion.p>
                 </motion.div>
               </AnimatePresence>
             </div>
@@ -131,7 +135,7 @@ function StepsMobile({ title, titles, details }: StepsProps) {
       >
         <ol ref={rail} className={styles.stepRail} onScroll={updateActive} id="steps-rail">
           {titles.map((step, index) => (
-            <li className={styles.stepCard} key={step}>
+            <li className={styles.stepCard} key={step} data-active={active === index ? '' : undefined}>
               <div className={styles.stepImage}><Image src={images[index]} alt="" fill sizes="80vw" /></div>
               <div className={styles.stepCardTitle}>
                 <span className={styles.stepNumber} aria-hidden="true">{stepNumber(index)}</span>

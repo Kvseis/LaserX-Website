@@ -74,6 +74,7 @@ export default function AboutPage({ locale, copy }: { locale: Locale; copy: Site
             </div>
           </section>
           <AboutStory about={about} />
+          <Steps title={about.processTitle} titles={about.process} details={about.processDetails} />
           <ServicesShowcase
             copy={{
               ...copy.services,
@@ -88,7 +89,6 @@ export default function AboutPage({ locale, copy }: { locale: Locale; copy: Site
               resultsLabel: about.resultsLink,
             }}
           />
-          <Steps title={about.processTitle} titles={about.process} details={about.processDetails} />
           <section className={styles.equipmentSection} aria-labelledby="equipment-title">
             <div className={`${styles.container} ${styles.equipment}`}>
               <div>

@@ -83,6 +83,12 @@ try {
       }
       const mobileSteps = page.locator('section[aria-labelledby="steps-mobile-title"]');
       const desktopSteps = page.locator('section[aria-labelledby="steps-desktop-title"]');
+      if (!await applications.evaluate((element) => {
+        const process = document.querySelector('[aria-labelledby="steps-desktop-title"]');
+        return Boolean(process && (process.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING));
+      })) {
+        throw Error(`${locale}/${width}: the About process must precede What we clean`);
+      }
       if (await mobileSteps.isVisible() !== (width < 768) || await desktopSteps.isVisible() !== (width >= 768)) {
         throw Error(`${locale}/${width}: wrong process layout`);
       }
