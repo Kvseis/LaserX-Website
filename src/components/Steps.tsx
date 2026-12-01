@@ -9,7 +9,12 @@ import styles from './AboutPage.module.css';
 
 type StepsProps = { title: string; titles: AboutCopy['process']; details: AboutCopy['processDetails'] };
 
-const images = ['/steps/1.jpg', '/steps/2.jpg', '/steps/3.jpg', '/steps/4.jpg'];
+const images = [
+  '/images/process/reference-photo.webp',
+  '/images/process/test-patch.webp',
+  '/images/process/laser-cleaning.webp',
+  '/images/process/final-inspection.webp',
+];
 const desktopSizes = '(min-width: 1292px) 540px, (min-width: 1101px) 43vw, 46vw';
 const stepNumber = (index: number) => `0${index + 1}`;
 const stepIndex = (index: number) => Math.min(images.length - 1, Math.max(0, index));
@@ -37,6 +42,7 @@ function StepsDesktop({ title, titles, details }: StepsProps) {
   const [active, setActive] = useState(0);
   const reduced = useAboutReducedMotion();
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] });
+  const crossfade = { duration: reduced ? 0 : 0.36, ease: 'easeInOut' } as const;
 
   useMotionValueEvent(scrollYProgress, 'change', (progress) => {
     setActive(stepIndex(Math.floor(progress * titles.length)));
@@ -58,10 +64,10 @@ function StepsDesktop({ title, titles, details }: StepsProps) {
               <motion.div
                 key={active}
                 className={styles.stepSlide}
-                initial={{ opacity: 0, scale: reduced ? 1 : 1.08 }}
-                animate={{ opacity: 1, scale: 1 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: reduced ? 0.2 : 0.7 }}
+                transition={crossfade}
               >
                 <Image src={images[active]} alt="" fill sizes={desktopSizes} loading={active === 0 ? 'lazy' : 'eager'} />
               </motion.div>
@@ -72,13 +78,13 @@ function StepsDesktop({ title, titles, details }: StepsProps) {
               {titles.map((step, index) => <li key={step}><strong>{step}</strong><p>{details[index]}</p></li>)}
             </ol>
             <div className={styles.stepTitles} aria-hidden="true">
-              <AnimatePresence initial={false} mode="wait">
+              <AnimatePresence initial={false}>
                 <motion.div
                   key={active}
-                  initial={{ y: reduced ? 0 : 40, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: reduced ? 0 : -40, opacity: 0 }}
-                  transition={{ duration: reduced ? 0.16 : 0.5 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={crossfade}
                 >
                   <span className={styles.stepNumber}>{stepNumber(active)}</span>
                   <h3>{titles[active]}</h3>

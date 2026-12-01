@@ -85,7 +85,8 @@
 .stepImage img { object-fit: cover; }
 .desktopStepImage { width: min(100%, 80cqh); }
 .stepCopy { position: relative; }
-.stepTitles { min-height: calc(clamp(108px, 13vw, 160px) + 2.4em + 96px); font-size: clamp(28px, 3.5vw, 52px); }
+.stepTitles { display: grid; min-height: calc(clamp(108px, 13vw, 160px) + 2.4em + 96px); font-size: clamp(28px, 3.5vw, 52px); }
+.stepTitles > div { grid-area: 1 / 1; }
 .stepTitles h3 { font-size: inherit; text-wrap: pretty; }
 .page .stepDetail { max-width: 50ch; margin-top: 12px; color: #d7d8d2; font-size: 16px; line-height: 1.5; }
 .stepNumber { display: block; color: #ffffff1a; font-weight: 350; line-height: 1; letter-spacing: -.07em; }

@@ -156,6 +156,7 @@ try {
   const steps = interactionPage.locator('section[aria-labelledby="steps-desktop-title"]');
   const sticky = steps.locator('[class*="stepsSticky"]');
   const titles = ['Send a photo', 'Test a small area', 'Laser cleaning', 'Final check'];
+  const images = ['reference-photo', 'test-patch', 'laser-cleaning', 'final-inspection'];
   const fractions = [0.05, 0.35, 0.6, 1];
   for (const [index, title] of titles.entries()) {
     await steps.evaluate((section, fraction) => {
@@ -168,7 +169,7 @@ try {
       return Math.abs(new DOMMatrix(getComputedStyle(track).transform).a - expected) < 0.015;
     }, fractions[index]);
     if (Math.abs((await sticky.boundingBox()).y) > 2) throw Error(`Step ${index + 1} did not stay pinned`);
-    const image = steps.locator(`img[src*="steps%2F${index + 1}.jpg"]`);
+    const image = steps.locator(`img[src*="process%2F${images[index]}.webp"]`);
     await image.evaluate((element) => element.decode());
     if (index === 0 || index === 3) {
       await interactionPage.waitForFunction(() => [...document.querySelectorAll('[class*="stepsSticky"] [class*="featureReveal"], [class*="stepSlide"], [class*="stepTitles"] > div')]
