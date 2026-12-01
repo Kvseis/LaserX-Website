@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises';
 
 const baseUrl = process.env.LASERX_URL ?? 'http://127.0.0.1:3000';
 const browser = await chromium.launch({
-  executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  executablePath: process.env.LASERX_BROWSER ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   headless: true,
 });
 await mkdir('artifacts', { recursive: true });
@@ -51,7 +51,7 @@ try {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (overflow > 1) throw Error(`${locale}/${width}: overflow ${overflow}`);
       const clippedContent = await page.locator('main h1, main h2, main h3, main p').evaluateAll((elements) => elements.filter((element) => {
-        if (element.closest('#steps-rail, #services-rail')) return false;
+        if (element.closest('#services-rail')) return false;
         const rect = element.getBoundingClientRect();
         return rect.left < -1 || rect.right > innerWidth + 1;
       }).map((element) => element.textContent));
@@ -81,23 +81,24 @@ try {
         || await page.locator('section[aria-labelledby="equipment-title"] a[href^="https://wa.me/994553900028?text="]').count() !== 1) {
         throw Error(`${locale}/${width}: About services or links are incomplete`);
       }
-      const mobileSteps = page.locator('section[aria-labelledby="steps-mobile-title"]');
-      const desktopSteps = page.locator('section[aria-labelledby="steps-desktop-title"]');
+      const process = page.locator('section[aria-labelledby="process-title"]');
       if (!await applications.evaluate((element) => {
-        const process = document.querySelector('[aria-labelledby="steps-desktop-title"]');
-        return Boolean(process && (process.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING));
+        const timeline = document.querySelector('[aria-labelledby="process-title"]');
+        return Boolean(timeline && (timeline.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING));
       })) {
         throw Error(`${locale}/${width}: the About process must precede What we clean`);
       }
-      if (await mobileSteps.isVisible() !== (width < 768) || await desktopSteps.isVisible() !== (width >= 768)) {
-        throw Error(`${locale}/${width}: wrong process layout`);
+      const rows = process.locator('ol > li');
+      if (await rows.count() !== 4 || await rows.locator('h3, p, img').count() !== 12
+        || await process.locator('[class*="stepTrack"]').isVisible()) {
+        throw Error(`${locale}/${width}: incomplete process timeline or reduced motion`);
       }
-      if (width < 768 && !await mobileSteps.locator('#steps-rail').evaluate((rail) =>
-        rail.children.length === 4 && rail.scrollWidth > rail.clientWidth && getComputedStyle(rail).scrollSnapType === 'x mandatory')) {
-        throw Error(`${locale}/${width}: mobile steps must snap horizontally`);
-      }
-      if (await page.locator('[class*="stepDetail"]:visible').count() !== (width < 768 ? 4 : 1)) {
-        throw Error(`${locale}/${width}: process descriptions are incomplete`);
+      if (!await rows.evaluateAll((items) => items.every((item, index) => {
+        const current = item.getBoundingClientRect();
+        const previous = items[index - 1]?.getBoundingClientRect();
+        return !previous || current.top >= previous.bottom;
+      }))) {
+        throw Error(`${locale}/${width}: process steps must be stacked vertically`);
       }
       const aboutFrame = await getHeroFrame(hero);
       if (aboutFrame.radius !== technologyFrame.radius || ['top', 'left', 'width', 'height'].some((key) =>
@@ -118,7 +119,6 @@ try {
         images.forEach((img) => { img.loading = 'eager'; });
         await Promise.all(images.map((img) => img.decode()));
       });
-      if (width < 768) await mobileSteps.locator('#steps-rail').evaluate((rail) => rail.scrollTo({ left: 0, behavior: 'instant' }));
       if (locale === 'az' && [390, 1440].includes(width)) {
         const style = '.site-header, nextjs-portal { visibility: hidden; }';
         await principles.screenshot({ path: `artifacts/about-principles-az-${width}.png`, style });
@@ -159,30 +159,32 @@ try {
   await interactionPage.keyboard.press('Enter');
   await interactionPage.waitForFunction((initial) => document.querySelector('#services-rail').scrollLeft > initial + 100, initialServiceScroll);
 
-  const steps = interactionPage.locator('section[aria-labelledby="steps-desktop-title"]');
-  const sticky = steps.locator('[class*="stepsSticky"]');
+  const steps = interactionPage.locator('section[aria-labelledby="process-title"]');
+  const rows = steps.locator('ol > li');
+  const track = steps.locator('[class*="stepTrack"]');
   const titles = ['Send a photo', 'Test a small area', 'Laser cleaning', 'Final check'];
   const images = ['reference-photo', 'test-patch', 'laser-cleaning', 'final-inspection'];
-  const fractions = [0.05, 0.35, 0.6, 1];
+  let lastProgress = -1;
   for (const [index, title] of titles.entries()) {
-    await steps.evaluate((section, fraction) => {
-      const top = section.getBoundingClientRect().top + scrollY;
-      window.scrollTo({ top: top + (section.offsetHeight - innerHeight) * fraction, behavior: 'instant' });
-    }, fractions[index]);
-    await steps.locator('h3', { hasText: title }).waitFor({ state: 'visible' });
-    await interactionPage.waitForFunction((expected) => {
-      const track = document.querySelector('[class*="stepProgress"] > div');
-      return Math.abs(new DOMMatrix(getComputedStyle(track).transform).a - expected) < 0.015;
-    }, fractions[index]);
-    if (Math.abs((await sticky.boundingBox()).y) > 2) throw Error(`Step ${index + 1} did not stay pinned`);
-    const image = steps.locator(`img[src*="process%2F${images[index]}.webp"]`);
+    const row = rows.nth(index);
+    await row.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    if (await row.locator('h3').textContent() !== title) throw Error(`Wrong title for process step ${index + 1}`);
+    const image = row.locator(`img[src*="process%2F${images[index]}.webp"]`);
     await image.evaluate((element) => element.decode());
+    await interactionPage.waitForFunction(({ index, lastProgress }) => {
+      const process = document.querySelector('[aria-labelledby="process-title"]');
+      const row = process.querySelectorAll('ol > li')[index];
+      const track = process.querySelector('[class*="stepTrack"]');
+      const scale = new DOMMatrix(getComputedStyle(track).transform).d;
+      return scale > lastProgress && [...row.children].every((element) => Number(getComputedStyle(element).opacity) > 0.99);
+    }, { index, lastProgress });
+    lastProgress = await track.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).d);
     if (index === 0 || index === 3) {
-      await interactionPage.waitForFunction(() => [...document.querySelectorAll('[class*="stepsSticky"] [class*="featureReveal"], [class*="stepSlide"], [class*="stepTitles"] > div')]
-        .every((element) => Number(getComputedStyle(element).opacity) > 0.99));
       await interactionPage.screenshot({ path: `artifacts/about-redesign-desktop-step-${index + 1}.png` });
     }
   }
+  await steps.evaluate(element => window.scrollTo({ top: element.getBoundingClientRect().bottom + scrollY, behavior: 'instant' }));
+  await interactionPage.waitForFunction(() => new DOMMatrix(getComputedStyle(document.querySelector('[class*="stepTrack"]')).transform).d >= .99);
 
   await interactionPage.emulateMedia({ reducedMotion: 'reduce' });
   await interactionPage.locator('section[aria-labelledby="applications-title"][data-scroll="native"]').waitFor();
@@ -207,14 +209,14 @@ try {
   const mobileServices = mobile.locator('#services-rail');
   await swipe(mobileServices, 0.9, 0.12);
   await mobile.waitForFunction(() => document.querySelector('#services-rail').scrollLeft > 100);
-  const rail = mobile.locator('#steps-rail');
-  await mobile.getByRole('button', { name: '04 · Final check' }).tap();
-  await mobile.locator('[aria-controls="steps-rail"][aria-current="step"][aria-label^="04"]').waitFor();
-  await rail.locator('img').last().evaluate((image) => image.decode());
-  await rail.scrollIntoViewIfNeeded();
+  const mobileRows = mobile.locator('section[aria-labelledby="process-title"] ol > li');
+  for (const [index, title] of titles.entries()) {
+    const row = mobileRows.nth(index);
+    if (await row.locator('h3').textContent() !== title) throw Error(`Wrong mobile title for process step ${index + 1}`);
+    await row.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await row.locator('img').evaluate(element => element.decode());
+  }
   await mobile.screenshot({ path: 'artifacts/about-redesign-mobile-step.png' });
-  await swipe(rail, 0.07, 0.9);
-  await mobile.locator('[aria-controls="steps-rail"][aria-current="step"]:not([aria-label^="04"])').waitFor();
   await touch.detach();
   await mobile.close();
   console.log(JSON.stringify({ ok: true, results }, null, 2));
