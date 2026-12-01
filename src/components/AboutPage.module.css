@@ -96,7 +96,7 @@
 .stepTitles { --step-number-size: clamp(108px, 13vw, 160px); min-height: calc(var(--step-number-size) + 190px); }
 .stepTitles h3 { font-size: clamp(28px, 3.1vw, 46px); font-weight: 520; letter-spacing: -.035em; line-height: 1.12; text-wrap: pretty; }
 .page .stepDetail { max-width: 39ch; margin-top: 14px; color: var(--step-muted); font-size: clamp(16px, 1.3vw, 18px); line-height: 1.65; }
-.stepNumber { display: block; color: var(--step-accent); font-weight: 350; line-height: 1; letter-spacing: -.07em; }
+.stepNumber { display: block; color: color-mix(in srgb, var(--step-muted) 64%, #000); font-weight: 350; line-height: 1; letter-spacing: -.07em; }
 .stepTitles .stepNumber { margin-bottom: 8px; font-size: var(--step-number-size); }
 .stepProgress { height: 1px; margin-top: 16px; background: var(--step-line); }
 .stepProgress > div { height: 100%; background: var(--step-accent); transform-origin: left; }
