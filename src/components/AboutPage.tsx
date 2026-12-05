@@ -65,7 +65,7 @@ export default function AboutPage({ locale, copy }: { locale: Locale; copy: Site
               </div>
               <div className={styles.values}>
                 {about.principles.values.map(({ title, text }) => (
-                  <article key={title}>
+                  <article key={title} data-motion-reveal>
                     <h3>{title}</h3>
                     <p>{text}</p>
                   </article>

@@ -65,7 +65,20 @@
 .page .storyCopy .eyebrow { margin-bottom: 14px; color: #81362d; }
 .storyBody { max-width: 54ch; margin-top: 22px; color: #474943; font-size: clamp(16px, 1.22vw, 18px); line-height: 1.62; }
 .storyBody p + p { margin-top: 14px; }
-.storyImage { display: block; width: 100%; height: auto; border-radius: 16px; background: #302921; }
+.storyMedia { position: relative; overflow: hidden; border-radius: 16px; background: #302921; }
+.storyImage { display: block; width: 100%; height: auto; }
+.storyScan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 1px), #ffbaa4 50%, transparent calc(50% + 1px)),
+    radial-gradient(ellipse 8% 100% at center, #f45d3970, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .storyScan { display: none; }
+}
 .equipmentSection { padding-block: clamp(60px, 7vw, 106px); }
 .equipment { display: flex; align-items: center; justify-content: space-between; gap: 18px 48px; max-width: 1260px; }
 .equipment h2 { font-size: clamp(30px, 3.3vw, 48px); text-wrap: pretty; }
@@ -126,7 +139,7 @@
   :where(.editorial) h3 { font-size: clamp(19px, 5vw, 25px); overflow-wrap: anywhere; }
 }
 @media (max-width: 540px) {
-  .storyImage { border-radius: 12px; }
+  .storyMedia { border-radius: 12px; }
 }
 @media (prefers-reduced-motion: reduce), (scripting: none) {
   .statement [data-about-word] { opacity: 1 !important; }

@@ -13,22 +13,28 @@ export default function AboutReveal({ children }: { children: ReactNode }) {
   useGSAP(() => {
     const media = gsap.matchMedia();
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      const words = root.current?.querySelectorAll('[data-about-word]');
-      if (words?.length) {
-        gsap.fromTo(words, { opacity: 0.32 }, {
+      const statement = root.current?.querySelector('[data-about-text]');
+      if (statement) {
+        gsap.fromTo(statement.querySelectorAll('[data-about-word]'), { opacity: 0.76 }, {
           opacity: 1,
-          stagger: 0.08,
+          stagger: { amount: 0.34 },
           ease: 'none',
-          scrollTrigger: { trigger: '[data-about-text]', start: 'top 90%', end: 'top 52%', scrub: 0.5 },
+          scrollTrigger: { trigger: statement, start: 'top 92%', end: 'top 62%', scrub: 0.4 },
         });
       }
-      root.current?.querySelectorAll('[data-about-media] img').forEach((image) => {
-        gsap.fromTo(image, { scale: 1.055 }, {
-          scale: 1,
-          ease: 'none',
-          scrollTrigger: { trigger: image.parentElement, start: 'top bottom', end: 'bottom top', scrub: 0.8 },
-        });
-      });
+
+      const storyMedia = root.current?.querySelector('[data-about-media]');
+      const image = storyMedia?.querySelector('img');
+      const scan = storyMedia?.querySelector('[data-about-scan]');
+      if (!storyMedia || !image || !scan) return;
+
+      gsap.timeline({
+        scrollTrigger: { trigger: storyMedia, start: 'top 78%', once: true },
+      })
+        .from(image, { scale: 1.045, duration: 1.3, ease: 'power2.out' }, 0)
+        .fromTo(scan, { xPercent: -58 }, { xPercent: 58, duration: 1.05, ease: 'power1.inOut' }, 0)
+        .to(scan, { opacity: 0.82, duration: 0.22 }, 0)
+        .to(scan, { opacity: 0, duration: 0.24 }, 0.74);
     });
     return () => media.revert();
   }, { scope: root });
