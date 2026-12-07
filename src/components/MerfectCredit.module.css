@@ -20,9 +20,5 @@
 
 .details { display: grid; gap: 2px; }
 .label { color: #d6d8d4; font-size: 11px; line-height: 1.2; }
-.signature { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
 .brand { font-size: 16px; font-weight: 750; line-height: 1.1; letter-spacing: -.045em; }
 .brand span { color: #20d663; }
-.phone { font-size: 12px; font-weight: 580; line-height: 1.25; font-variant-numeric: tabular-nums; }
-.credit:hover .phone, .credit:focus-visible .phone { text-decoration: underline; text-underline-offset: 3px; }
-.credit:focus-visible { outline: 2px solid #20d663; outline-offset: 3px; border-radius: 8px; }

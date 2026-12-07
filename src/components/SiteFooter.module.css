@@ -7,12 +7,11 @@
   margin-inline-start: auto;
   margin-inline-end: max(12px, env(safe-area-inset-right));
 }
-.corner a {
+.cornerCredit {
   position: absolute;
   bottom: max(12px, env(safe-area-inset-bottom));
   inset-inline-end: 0;
-  /* Reserve the rendered badge width while Manrope loads. */
-  inline-size: 236px;
+  inline-size: max-content;
   padding: 6px 10px 6px 6px;
   border: 1px solid #ffffff38;
   border-radius: 11px;
@@ -54,7 +53,7 @@
 .scene { position: relative; margin-top: -96px; }
 .scene img { width: 100%; height: auto; mask-image: linear-gradient(to bottom, transparent, #000 48px); }
 .bottom { position: absolute; z-index: 2; bottom: 0; left: 0; width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 4vw; color: #fff; background: linear-gradient(transparent, #000d 60%, #000e); font-size: 13px; line-height: 1.5; text-shadow: 0 1px 3px #000; }
-.bottom a { margin-inline-start: auto; }
+.footerCredit { margin-inline-start: auto; }
 @media (max-width: 1050px) {
   .scene { margin-top: -20px; }
   .columns { grid-template-columns: 1.2fr 1fr 1fr; gap: 32px; }

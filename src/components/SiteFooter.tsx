@@ -16,7 +16,7 @@ export default function SiteFooter({ locale, copy }: { locale: Locale; copy: Sit
   const home = sitePath(locale);
   return <>
     <div className={`${styles.corner} ${manrope.className}`}>
-      <MerfectCredit label={copy.footer.developerCredit} />
+      <MerfectCredit className={styles.cornerCredit} label={copy.footer.developerCredit} />
     </div>
     <footer className={`${styles.footer} ${manrope.className}`}>
       <div className={styles.content}>
@@ -56,7 +56,7 @@ export default function SiteFooter({ locale, copy }: { locale: Locale; copy: Sit
       </div>
       <div className={styles.bottom}>
         <span>© {new Date().getFullYear()} LaserX</span>
-        <MerfectCredit label={copy.footer.developerCredit} />
+        <MerfectCredit className={styles.footerCredit} label={copy.footer.developerCredit} />
       </div>
     </footer>
   </>;
