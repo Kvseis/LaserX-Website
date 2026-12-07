@@ -146,7 +146,16 @@ img { display: block; }
 main { width: 100%; max-width: 100%; overflow-x: clip; }
 @media (max-width: 760px) {
   html:has(.home-main) { background: var(--dark); }
-  .home-main { padding-top: 68px; overflow: visible; }
+  .home-main {
+    --home-header-height: 68px;
+    --home-stage-height: calc(100vh - var(--home-header-height));
+    padding-top: var(--home-header-height);
+    overflow: visible;
+  }
+  @supports (height: 100lvh) {
+    /* Keep the scenes covered while the browser toolbar is expanding or collapsing. */
+    .home-main { --home-stage-height: calc(100lvh - var(--home-header-height)); }
+  }
 }
 .hero {
   position: relative;
@@ -375,6 +384,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 @media (max-width: 760px) {
   :root { --wrap: calc(100% - 32px); }
   .hero { height: auto; min-height: max(500px, calc(100svh - 80px)); margin: 0 0 12px; border-radius: 0 0 20px 20px; }
+  .home-main .hero { min-height: max(500px, var(--home-stage-height)); margin: 0; border-radius: 0; }
   .hero-sky { object-position: 25% bottom; }
   .hero-copy { height: auto; min-height: inherit; width: calc(100% - 36px); padding: 48px 0; gap: 22px; }
   .hero h1 { max-width: 100%; font-size: clamp(32px, 8.5vw, 54px); line-height: 1.1; letter-spacing: -.05em; }

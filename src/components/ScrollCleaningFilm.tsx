@@ -21,6 +21,7 @@ const metalScrollDistance = metalEnd + metalScrollExtra;
 const woodScrollScale = metalScrollDistance / (1 - woodStart);
 const filmScrollLength = woodStart + metalScrollExtra + metalScrollDistance;
 const scrollResponseMs = 52;
+const mobileFrameWaitMs = 620;
 const metalFraming = [[0, .85], [96, .71], [156, .58], [191, .63]] as const;
 
 function clampProgress(value: number) {
@@ -89,6 +90,7 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
     let displayedProgress: number | undefined;
     let previousFrameTime = 0;
     let heroScroll = 0;
+    let stickyTop = 0;
     let travel = 0;
 
     const scheduleUpdate = () => {
@@ -99,6 +101,49 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
     const metalFrames = createScrollFilmFrames(metalCanvas, 'metal', scheduleUpdate);
     const dustFrames = createScrollFilmFrames(dustCanvas, 'dust', scheduleUpdate);
 
+    const timers = new Set<number>();
+    const paintMobileScene = (
+      frames: ReturnType<typeof createScrollFilmFrames>,
+      canvas: HTMLCanvasElement,
+      video: HTMLVideoElement,
+      source: string,
+    ) => {
+      let timer: number | undefined;
+      let useVideo = false;
+
+      return (progress: number) => {
+        const paintedFrame = frames.paint(progress);
+        if (canvas.hasAttribute('data-frame')) {
+          if (timer !== undefined) {
+            window.clearTimeout(timer);
+            timers.delete(timer);
+            timer = undefined;
+          }
+        } else if (useVideo) {
+          video.dataset.fallback = '';
+          preloadVideo(video, source);
+          seekVideo(video, progress);
+        } else if (timer === undefined) {
+          timer = window.setTimeout(() => {
+            if (timer !== undefined) timers.delete(timer);
+            useVideo = true;
+            scheduleUpdate();
+          }, mobileFrameWaitMs);
+          timers.add(timer);
+        }
+        return paintedFrame;
+      };
+    };
+
+    const paintMobileMetal = paintMobileScene(metalFrames, metalCanvas, metal, metalSource);
+    const paintMobileWood = paintMobileScene(woodFrames, woodCanvas, wood, woodSource);
+
+    const warmMobileOpening = () => {
+      if (heroReady && !isStatic && narrowViewport.matches && window.scrollY === 0 && !window.location.hash) {
+        metalFrames.preload();
+      }
+    };
+
     const showDecodedVideo = (event: Event) => {
       const video = event.currentTarget as HTMLVideoElement;
       video.dataset.ready = '';
@@ -107,6 +152,7 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
 
     const measure = () => {
       heroScroll = Number.parseFloat(getComputedStyle(section).getPropertyValue('--hero-scroll')) || 0;
+      stickyTop = Number.parseFloat(getComputedStyle(stage).top) || 0;
       travel = (section.offsetHeight - stage.offsetHeight - heroScroll) / filmScrollLength;
       scheduleUpdate();
     };
@@ -119,9 +165,9 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
       // and short viewports can show the film directly.
       const mobileOpening = narrowViewport.matches && heroScroll > 0;
       if (mobileOpening && window.scrollY <= 0 && displayedProgress === undefined) return;
-      const offset = -section.getBoundingClientRect().top;
+      const offset = stickyTop - section.getBoundingClientRect().top;
       const approachingFilm = offset >= heroScroll * .25;
-      if (!heroReady && !approachingFilm) return;
+      if (!heroReady && !approachingFilm && !narrowViewport.matches) return;
       if ((approachingFilm || mobileOpening) && !section.hasAttribute('data-metal-near')) {
         section.setAttribute('data-metal-near', '');
       }
@@ -166,14 +212,17 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
 
       if (target >= dustPreloadStart && target < dustEnd) dustFrames.preload();
       if (dustActive) dustFrames.paint(dustProgress);
-      if (target >= woodPreloadStart && !section.hasAttribute('data-wood-near')) section.setAttribute('data-wood-near', '');
       if (narrowViewport.matches) {
         if (target >= woodPreloadStart && transition === 0) woodFrames.preload();
         if (transition < 1) {
-          const paintedFrame = metalFrames.paint(metalProgress);
+          const paintedFrame = paintMobileMetal(metalProgress);
           if (paintedFrame !== undefined) metalCanvas.style.setProperty('--metal-subject-x', String(metalSubjectX(paintedFrame)));
+          if (metal.hasAttribute('data-fallback') && !metalCanvas.hasAttribute('data-frame')) {
+            const videoFrame = metal.currentTime * filmFrameRate;
+            metal.style.setProperty('--metal-subject-x', String(metalSubjectX(videoFrame)));
+          }
         }
-        if (transition > 0) woodFrames.paint(woodProgress);
+        if (transition > 0) paintMobileWood(woodProgress);
       } else {
         if (target >= woodPreloadStart || transition > 0) preloadVideo(wood, woodSource);
         if (transition < 1) {
@@ -195,8 +244,8 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
         wood.pause();
         metal.pause();
       }
-      // ResizeObserver measures the new geometry after the mode styles apply.
-      scheduleUpdate();
+      measure();
+      warmMobileOpening();
     };
 
     const observer = new IntersectionObserver(([entry]) => {
@@ -222,7 +271,9 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
     connection?.addEventListener('change', syncMode);
     if (heroImage instanceof HTMLImageElement) {
       void heroImage.decode().catch(() => {}).then(() => {
+        if (!mounted) return;
         heroReady = true;
+        warmMobileOpening();
         scheduleUpdate();
       });
     }
@@ -231,6 +282,7 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
       mounted = false;
       observer.disconnect();
       resizeObserver.disconnect();
+      for (const timer of timers) window.clearTimeout(timer);
       for (const frames of [metalFrames, woodFrames, dustFrames]) frames.dispose();
       window.cancelAnimationFrame(frame);
       window.removeEventListener('scroll', scheduleUpdate);
@@ -270,6 +322,7 @@ export default function ScrollCleaningFilm({ copy, heroImageId }: { copy: SiteCo
       </div>
       <div className={styles.woodScene}>
         <div className={styles.woodMedia} aria-hidden="true">
+          <Image src="/images/laserx-wood-poster.webp" width={1280} height={720} alt="" unoptimized fetchPriority="low" />
           <video ref={woodRef} preload="none" muted playsInline />
           <canvas ref={woodCanvasRef} width={filmSheets.wood.width} height={filmSheets.wood.height} />
         </div>

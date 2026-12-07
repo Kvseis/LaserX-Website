@@ -16,6 +16,7 @@
 
 .poster,
 .video,
+.woodMedia img,
 .woodMedia video,
 .woodMedia canvas {
   position: absolute;
@@ -101,9 +102,16 @@
   .section:not([data-static='true'], :global([data-initial-film-mode='static']) > *) {
     height: calc(var(--stage-height) + var(--scroll-travel) * var(--film-scroll-length) + var(--hero-scroll, 0px));
   }
-  .section:not([data-static='true'], :global([data-initial-film-mode='static']) > *) .stage { position: sticky; top: 0; isolation: isolate; }
+  .section:not([data-static='true'], :global([data-initial-film-mode='static']) > *) .stage {
+    position: sticky;
+    top: var(--home-header-height, 0px);
+    isolation: isolate;
+  }
   .section[data-static='false'][data-media='video'] video,
-  .section[data-static='false'][data-media='frames'] canvas[data-frame] { display: var(--film-media-display, block); }
+  .section[data-static='false'][data-media='frames'] canvas[data-frame],
+  .section[data-static='false'][data-media='frames'] video[data-fallback][data-ready] {
+    display: var(--film-media-display, block);
+  }
   .section[data-static='false'] .woodScene,
   .section[data-static='false'] .dustVeil,
   .section[data-static='false'] .dustCloud[data-frame] { display: block; }
@@ -121,10 +129,8 @@
   .woodMedia {
     position: relative;
     height: var(--stage-height);
-    background: #17120e center / cover no-repeat;
+    background: #17120e;
   }
-
-  .section[data-wood-near] .woodMedia { background-image: url('/images/laserx-wood-poster.webp'); }
 
   .dustVeil,
   .dustCloud {
@@ -162,13 +168,12 @@
 @media (max-aspect-ratio: 4/3) {
   .section { --metal-focus: 86%; }
   .heading { max-width: 350px; }
-  .woodMedia { background-position: 69% center; }
-  .woodMedia video { object-position: 69% center; }
+  .woodMedia :is(img, video) { object-position: 69% center; }
 }
 
 @media (max-width: 760px) {
   .section {
-    --stage-height: 100dvh;
+    --stage-height: var(--home-stage-height);
     --scroll-travel: 336svh;
     background: #f0e4de;
   }
@@ -189,13 +194,13 @@
   .woodMedia canvas { object-position: 32% center; }
   .content {
     width: calc(100% - 36px);
-    padding: clamp(82px, 12svh, 108px) 0 0;
+    padding: calc(clamp(82px, 12svh, 108px) - var(--home-header-height)) 0 0;
   }
   .content::before {
     position: absolute;
     z-index: -1;
     inset: 0 -18px auto;
-    height: clamp(170px, 28svh, 260px);
+    height: clamp(140px, 23svh, 215px);
     content: '';
     background: linear-gradient(180deg, #f0e4deed 24%, #f0e4de00);
   }

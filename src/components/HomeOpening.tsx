@@ -36,6 +36,7 @@ export default function HomeOpening({ hero, children }: { hero: ReactNode; child
 
     let frame = 0;
     let travel = 0;
+    let stickyTop = 0;
     let displayedProgress: number | undefined;
     let previousFrameTime = 0;
     let hasPainted = false;
@@ -44,7 +45,7 @@ export default function HomeOpening({ hero, children }: { hero: ReactNode; child
       frame = 0;
       if (!travel) return;
 
-      const offset = -opening.getBoundingClientRect().top;
+      const offset = stickyTop - opening.getBoundingClientRect().top;
       // Complete the reveal just before the film begins following the scroll.
       const target = clampProgress(offset / (travel * .94));
       const previous = displayedProgress ?? target;
@@ -70,6 +71,7 @@ export default function HomeOpening({ hero, children }: { hero: ReactNode; child
       stage.style.setProperty('--hero-copy-exit', String(copy));
       stage.style.setProperty('--hero-reveal', `${10 + reveal * 81}%`);
       stage.style.setProperty('--hero-scene-opacity', String(1 - easeBetween(progress, .88, 1)));
+      stage.style.setProperty('--hero-mobile-opacity', String(1 - easeBetween(progress, .55, .96)));
       stage.toggleAttribute('data-hero-copy-hidden', copy === 1);
       stage.toggleAttribute('data-hero-revealing', reveal > 0 && progress < 1);
     };
@@ -85,6 +87,7 @@ export default function HomeOpening({ hero, children }: { hero: ReactNode; child
         displayedProgress = undefined;
         return;
       }
+      stickyTop = Number.parseFloat(getComputedStyle(stage).top) || 0;
       const stageBox = stage.getBoundingClientRect();
       const heroBox = hero.getBoundingClientRect();
       stage.style.setProperty('--hero-top-edge', `${heroBox.top - stageBox.top}px`);

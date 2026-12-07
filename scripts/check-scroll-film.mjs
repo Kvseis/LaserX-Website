@@ -56,7 +56,7 @@ try {
       if (Math.abs(before.top - after.top) > 1 || Math.abs(before.height - after.height) > 1) {
         throw new Error(`${entry}: the film moved during hydration: ${JSON.stringify({ before, after })}`);
       }
-      if (entry === 'home' && await film.locator('img').isVisible()) {
+      if (entry === 'home' && await film.locator('img').first().isVisible()) {
         throw new Error('The film poster should stay hidden while the hero fills the screen');
       }
       console.log(`Cold desktop load (${entry}): the film keeps its initial bounds through hydration`);
@@ -68,9 +68,10 @@ try {
 
   for (const [name, viewport] of [
     ['desktop', { width: 1440, height: 900 }],
-    ['mobile', { width: 390, height: 844 }],
+    ['mobile', { width: 412, height: 790 }],
   ]) {
     const mobile = name === 'mobile';
+    const stageTopExpected = mobile ? 68 : 0;
     const page = await browser.newPage({ viewport, hasTouch: mobile, isMobile: mobile, reducedMotion: 'no-preference' });
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
     const film = page.locator('#proses[data-static="false"]');
@@ -106,13 +107,15 @@ try {
         const section = document.getElementById('proses');
         const intro = parseFloat(getComputedStyle(section).getPropertyValue('--hero-scroll'));
         const travel = section.offsetHeight - section.firstElementChild.offsetHeight - intro;
-        window.scrollTo({ top: section.offsetTop + intro + travel * fraction, behavior: 'instant' });
+        const stickyTop = parseFloat(getComputedStyle(section.firstElementChild).top);
+        window.scrollTo({ top: section.offsetTop - stickyTop + intro + travel * fraction, behavior: 'instant' });
       }, scrollFraction(progress));
     };
 
     const seekIntro = async (fraction) => film.evaluate(async (section, progress) => {
       const intro = parseFloat(getComputedStyle(section).getPropertyValue('--hero-scroll'));
-      window.scrollTo({ top: Math.ceil(section.offsetTop + intro * progress), behavior: 'instant' });
+      const stickyTop = parseFloat(getComputedStyle(section.firstElementChild).top);
+      window.scrollTo({ top: Math.ceil(section.offsetTop - stickyTop + intro * progress), behavior: 'instant' });
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const copy = document.querySelector('.hero-copy');
       return {
@@ -120,13 +123,13 @@ try {
         masked: getComputedStyle(copy.closest('.hero').parentElement).maskImage !== 'none',
       };
     }, fraction);
-    const readIntro = () => page.locator('.hero').evaluate((hero) => {
+    const readIntro = () => page.locator('.hero').evaluate((hero, top) => {
       const sky = hero.querySelector('.hero-sky');
       const backdrop = sky.closest('picture').parentElement;
       const frame = backdrop.getBoundingClientRect();
       const stage = getComputedStyle(hero.parentElement);
       return {
-        fillsViewport: Math.abs(frame.top) <= 1 && Math.abs(frame.left) <= 1 &&
+        fillsViewport: Math.abs(frame.top - top) <= 1 && Math.abs(frame.left) <= 1 &&
           Math.abs(frame.right - document.documentElement.clientWidth) <= 1 && Math.abs(frame.bottom - innerHeight) <= 1,
         radius: getComputedStyle(backdrop).borderBottomLeftRadius,
         scale: new DOMMatrix(getComputedStyle(sky).transform).a,
@@ -136,7 +139,7 @@ try {
         revealPosition: parseFloat(stage.getPropertyValue('--hero-reveal')),
         filmProgress: Number(getComputedStyle(document.getElementById('proses')).getPropertyValue('--film-progress')),
       };
-    });
+    }, stageTopExpected);
 
     const firstHeroStep = await seekIntro(.4);
     if (firstHeroStep.copyOpacity < .8 || firstHeroStep.masked) {
@@ -152,7 +155,7 @@ try {
     await seekIntro(.54);
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.hero-copy')).opacity === '0');
     const clouds = await readIntro();
-    if (clouds.masked || clouds.skyOpacity !== 1 || clouds.scale <= expanded.scale) {
+    if (clouds.masked || clouds.skyOpacity < .9 || clouds.scale <= expanded.scale) {
       throw new Error(`${name}: the clouds should cover the stage before the metal reveal: ${JSON.stringify(clouds)}`);
     }
     await page.screenshot({ path: path.join(artifactDir, `laserx-${name}-hero-clouds.png`) });
@@ -163,7 +166,9 @@ try {
       return parseFloat(getComputedStyle(stage).getPropertyValue('--hero-reveal')) >= 50;
     });
     const blended = await readIntro();
-    if (!blended.masked || blended.revealPosition >= 65 || blended.scale <= clouds.scale || blended.copyOpacity !== 0 || blended.filmProgress !== 0) {
+    const blendVisible = mobile ? !blended.masked && blended.skyOpacity > 0 && blended.skyOpacity < .8 :
+      blended.masked && blended.revealPosition < 65;
+    if (!blendVisible || blended.scale <= clouds.scale || blended.copyOpacity !== 0 || blended.filmProgress !== 0) {
       throw new Error(`${name}: the clouds should blend into the first film frame: ${JSON.stringify(blended)}`);
     }
     await page.screenshot({ path: path.join(artifactDir, `laserx-${name}-hero-transition.png`) });
@@ -182,7 +187,9 @@ try {
       return new DOMMatrix(getComputedStyle(sky).transform).a === 1;
     });
     const restored = await readIntro();
-    if (restored.fillsViewport || restored.radius === '0px' || restored.scale !== 1 || restored.skyOpacity !== 1) {
+    const restoredFrame = mobile ? restored.fillsViewport && restored.radius === '0px' :
+      !restored.fillsViewport && restored.radius !== '0px';
+    if (!restoredFrame || restored.scale !== 1 || restored.skyOpacity !== 1) {
       throw new Error(`${name}: scrolling back should restore the framed hero: ${JSON.stringify(restored)}`);
     }
     if (!useWebKit) {
@@ -262,7 +269,8 @@ try {
       const before = readProgress();
       const intro = parseFloat(getComputedStyle(section).getPropertyValue('--hero-scroll'));
       const travel = section.offsetHeight - section.firstElementChild.offsetHeight - intro;
-      window.scrollTo({ top: section.offsetTop + intro + travel * fraction, behavior: 'instant' });
+      const stickyTop = parseFloat(getComputedStyle(section.firstElementChild).top);
+      window.scrollTo({ top: section.offsetTop - stickyTop + intro + travel * fraction, behavior: 'instant' });
       let firstStep = before;
       for (let i = 0; i < 12 && firstStep <= before; i++) {
         await new Promise(requestAnimationFrame);
@@ -331,7 +339,7 @@ try {
       await waitForTime(metalSelector, 7.95, 8);
     }
     const stageTop = await page.locator('#proses > div').evaluate((stage) => stage.getBoundingClientRect().top);
-    if (Math.abs(stageTop) > 2) throw new Error(`${name}: video paneli sürüşdürmədə sabit qalmır (${stageTop}px)`);
+    if (Math.abs(stageTop - stageTopExpected) > 2) throw new Error(`${name}: video paneli sürüşdürmədə sabit qalmır (${stageTop}px)`);
     await waitForFrame(dustFrames, 20, 22);
     const coversStage = await page.locator(dustFrames).evaluate((canvas) => {
       const dust = canvas.getBoundingClientRect();
@@ -364,16 +372,22 @@ try {
     else await waitForTime(woodSelector, 4.45, 4.85);
 
     if (mobile) {
-      for (const height of [740, viewport.height]) {
+      for (const height of [690, viewport.height]) {
         await page.setViewportSize({ ...viewport, height });
         await seekTo(.98);
         await page.waitForFunction(() => {
           const section = document.getElementById('proses');
           const stage = section.firstElementChild.getBoundingClientRect();
           const results = document.getElementById('neticeler').getBoundingClientRect();
-          return Math.abs(stage.top) <= 1
+          return Math.abs(stage.top - 68) <= 1
             && Math.abs(stage.bottom - (visualViewport?.height ?? innerHeight)) <= 1
             && Math.abs(section.getBoundingClientRect().bottom - results.top) <= 1;
+        });
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+        await page.waitForFunction(() => {
+          const hero = document.querySelector('.hero');
+          return hero.getBoundingClientRect().bottom >= (visualViewport?.height ?? innerHeight) - 1
+            && getComputedStyle(hero.parentElement).opacity === '1';
         });
       }
     }
@@ -423,7 +437,7 @@ try {
   await slow.route('**/images/scroll-film/*.webp', async (route) => {
     const file = new URL(route.request().url()).pathname.split('/').at(-1);
     initialSheets.push(file);
-    if (file === firstMetalSheet) await holdMetal;
+    if (file.startsWith(metalSheetPrefix)) await holdMetal;
     await route.continue();
   });
   try {
@@ -431,26 +445,28 @@ try {
     await slow.locator('#proses[data-media="frames"]').waitFor();
     await slow.locator('[data-home-loading]').waitFor();
     if (initialSheets.length) throw new Error('Film frames started loading before the mobile hero');
-    releaseHero();
-    await slow.waitForFunction(() => document.getElementById('home-hero-image').naturalWidth > 0);
-    await slow.waitForTimeout(450);
-    if (initialSheets.length || await slow.locator('[data-home-loading]').isVisible()) {
-      throw new Error(`The hero should stay usable without loading hidden film frames: ${initialSheets.join(', ')}`);
-    }
-    await slow.locator('.hero-book').click({ trial: true });
     const firstSheetRequest = slow.waitForRequest((request) => new URL(request.url()).pathname.endsWith(firstMetalSheet));
-    await slow.evaluate(() => window.scrollTo({ top: 120, behavior: 'instant' }));
+    releaseHero();
     await firstSheetRequest;
-    await slow.waitForFunction(() => document.querySelector('#proses img').naturalWidth > 0);
-    if (initialSheets.some((file) => !file.startsWith(metalSheetPrefix))) {
-      throw new Error(`Only metal frames should warm up during the opening: ${initialSheets.join(', ')}`);
+    await slow.locator('.hero-book').click({ trial: true });
+    if (await slow.evaluate(() => window.scrollY) !== 0 ||
+        initialSheets.some((file) => !file.startsWith(metalSheetPrefix))) {
+      throw new Error('Only the opening metal frames should warm up as soon as the hero is ready');
     }
+
+    await slow.locator('#proses').evaluate((section) => {
+      const intro = parseFloat(getComputedStyle(section).getPropertyValue('--hero-scroll'));
+      window.scrollTo({ top: intro + 620, behavior: 'instant' });
+    });
+    await slow.waitForFunction(() => document.querySelector('#proses img').naturalWidth > 0);
+    await slow.locator(metalSelector + '[data-fallback][data-ready]').waitFor();
+    await slow.waitForFunction((selector) => document.querySelector(selector).currentTime > 1, metalSelector);
     releaseMetal();
-    await slow.locator(`${metalFrames}[data-frame="0"]`).waitFor({ state: 'attached' });
+    await slow.locator(metalFrames + '[data-frame]').waitFor({ state: 'visible' });
     if (initialSheets.filter((file) => file === firstMetalSheet).length !== 1) {
       throw new Error('The first metal sheet should be requested once.');
     }
-    console.log('Delayed mobile media: the still image is ready while the first scroll loads the HD frame once');
+    console.log('Delayed mobile media: poster and video cover the jump until the scroll frames are ready');
   } finally {
     releaseHero();
     releaseMetal();

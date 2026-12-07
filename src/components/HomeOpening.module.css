@@ -97,8 +97,19 @@
     [data-hero-copy-hidden] :global(.hero-actions) { visibility: hidden; }
 
     @media (max-width: 760px) {
-      .backdrop {
-        border-radius: 0 0 calc(20px * var(--corner-scale)) calc(20px * var(--corner-scale));
+      --film-media-display: block;
+
+      .stage {
+        top: var(--home-header-height);
+        min-height: var(--home-stage-height);
+        opacity: var(--hero-mobile-opacity, 1);
+      }
+
+      .stage[data-hero-revealing] { mask-image: none; }
+      .backdrop { inset: 0; border-radius: 0; }
+
+      .backdrop :global(.hero-sky) {
+        transform: translateZ(0) scale(calc(1 + .9 * var(--hero-cloud, 0)));
       }
     }
   }
