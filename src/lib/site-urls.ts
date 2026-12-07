@@ -1,6 +1,6 @@
 import { locales, sitePath, type Locale, type SitePage } from './locales';
 
-export const siteOrigin = 'https://laserx-az.vercel.app';
+export const siteOrigin = 'https://lazerx.az';
 
 export function absolutePageUrl(locale: Locale, page: SitePage) {
   return new URL(sitePath(locale, page), siteOrigin).href;
