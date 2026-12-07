@@ -179,8 +179,32 @@ async function verifyViewport(name, viewport) {
       await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + offset, y }] });
     }
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await touch.detach();
     if (Number(await rustSlider.inputValue()) <= 55) throw new Error('mobile: şəkil xətti sürüşmür');
+
+    for (const [horizontal, moves] of [
+      [false, [[-25, -3], [-36, -9], [-38, -27], [-40, -58], [-44, -100], [-46, -161]]],
+      [true, [[-16, 1], [-35, 2], [-62, 4], [-105, 7], [-170, 9], [-245, 13]]],
+    ]) {
+      const start = await serviceRail.evaluate((rail) => {
+        window.scrollTo({ top: window.scrollY + rail.getBoundingClientRect().top - 230, behavior: 'instant' });
+        return { x: rail.clientWidth * .72, y: rail.getBoundingClientRect().top + 230, top: scrollY };
+      });
+      await touch.send('Input.dispatchTouchEvent', {
+        type: 'touchStart', touchPoints: [{ x: start.x, y: start.y }],
+      });
+      for (const [dx, dy] of moves) {
+        await touch.send('Input.dispatchTouchEvent', {
+          type: 'touchMove', touchPoints: [{ x: start.x + dx, y: start.y + dy }],
+        });
+      }
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForFunction(({ horizontal, top }) => {
+        const rail = document.getElementById('services-rail');
+        const pageDelta = Math.abs(scrollY - top);
+        return horizontal ? rail.scrollLeft > 100 && pageDelta < 5 : pageDelta > 80 && rail.scrollLeft < 5;
+      }, { horizontal, top: start.top });
+    }
+    await touch.detach();
 
     const menuButton = page.locator('button[aria-controls="main-navigation"]');
     await menuButton.click();

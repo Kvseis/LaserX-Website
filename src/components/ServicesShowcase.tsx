@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Image from 'next/image';
 import type { SiteCopy } from '@/lib/messages/az';
 import ButtonArrow from './ButtonArrow';
@@ -57,6 +57,16 @@ const serviceIcons = [
   },
 ];
 
+type RailGesture = {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  startScroll: number;
+  startPage: number;
+  lastPage: number;
+  axis?: 'horizontal' | 'vertical';
+};
+
 export default function ServicesShowcase({ copy, technologyPath, overview }: {
   copy: SiteCopy['services'];
   technologyPath: string;
@@ -65,6 +75,7 @@ export default function ServicesShowcase({ copy, technologyPath, overview }: {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
+  const gesture = useRef<RailGesture | null>(null);
   const [progress, setProgress] = useState(0);
   const headingId = overview ? 'applications-title' : 'xidmetler-basliq';
 
@@ -75,7 +86,7 @@ export default function ServicesShowcase({ copy, technologyPath, overview }: {
     if (!rail || !section || !stage) return;
     let frame = 0;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const desktop = window.matchMedia('(min-width: 761px) and (min-height: 740px)');
+    const desktop = window.matchMedia('(min-width: 761px) and (min-height: 740px) and (hover: hover) and (pointer: fine)');
     const update = () => {
       frame = 0;
       if (section.dataset.scroll !== 'page') return;
@@ -125,6 +136,53 @@ export default function ServicesShowcase({ copy, technologyPath, overview }: {
     };
   }, []);
 
+  function startDrag(event: PointerEvent<HTMLDivElement>) {
+    if (!event.isPrimary || event.pointerType === 'mouse' || sectionRef.current?.dataset.scroll !== 'native') return;
+    gesture.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startScroll: event.currentTarget.scrollLeft,
+      startPage: window.scrollY,
+      lastPage: window.scrollY,
+    };
+  }
+
+  function moveDrag(event: PointerEvent<HTMLDivElement>) {
+    const active = gesture.current;
+    if (!active || active.pointerId !== event.pointerId) return;
+    const rail = event.currentTarget;
+    const deltaX = event.clientX - active.startX;
+    const deltaY = event.clientY - active.startY;
+    if (!active.axis) {
+      const horizontal = Math.abs(deltaX);
+      const vertical = Math.abs(deltaY);
+      if (vertical >= 28 && vertical >= horizontal * .65) {
+        active.axis = 'vertical';
+      } else {
+        if (horizontal < 44 || horizontal < vertical * 1.65) return;
+        const end = rail.scrollWidth - rail.clientWidth;
+        if (deltaX > 0 ? active.startScroll <= 1 : active.startScroll >= end - 1) return;
+        active.axis = 'horizontal';
+        rail.dataset.dragging = '';
+      }
+    }
+    if (active.axis === 'horizontal') {
+      rail.scrollLeft = active.startScroll - deltaX;
+    } else if (Math.abs(window.scrollY - active.lastPage) < 2) {
+      // Native vertical panning cancels pointer events. If the browser rejected
+      // the initial sideways motion, carry the remaining gesture on the page.
+      window.scrollTo({ top: active.startPage - deltaY, behavior: 'instant' });
+      active.lastPage = window.scrollY;
+    }
+  }
+
+  function finishDrag(event: PointerEvent<HTMLDivElement>) {
+    if (gesture.current?.pointerId !== event.pointerId) return;
+    gesture.current = null;
+    delete event.currentTarget.dataset.dragging;
+  }
+
   const updateProgress = () => {
     const rail = railRef.current;
     if (!rail) return;
@@ -171,7 +229,17 @@ export default function ServicesShowcase({ copy, technologyPath, overview }: {
             </a>
           )}
         </div>
-        <div className={styles.grid} ref={railRef} onScroll={updateProgress} id="services-rail">
+        <div
+          className={styles.grid}
+          ref={railRef}
+          id="services-rail"
+          onScroll={updateProgress}
+          onPointerDown={startDrag}
+          onPointerMove={moveDrag}
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
+          onLostPointerCapture={finishDrag}
+        >
           <div className={styles.brandCard} data-motion-reveal>
             <Image unoptimized src="/images/laserx-mark-128.webp" width={54} height={54} alt="LaserX" />
             <div className={styles.brandMessage}><p>{copy.statement}</p></div>
